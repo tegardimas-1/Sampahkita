@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\WasteCategory;
+use App\Models\WasteTransaction;
+use App\Services\BalanceLedgerService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class WasteTransactionController extends Controller
+{
+    public function receipt(Request $request, WasteTransaction $transaction): View
+    {
+        abort_unless(
+            $request->user()->isAdmin() || $transaction->user_id === $request->user()->id,
+            403
+        );
+
+        $depositItems = $transaction->deposit_group_id
+            ? WasteTransaction::where('deposit_group_id', $transaction->deposit_group_id)
+                ->where('user_id', $transaction->user_id)
+                ->with('category')
+                ->orderBy('id')
+                ->get()
+            : collect([$transaction->load('category')]);
+
+        return view('transactions.receipt', [
+            'transaction' => $transaction->load('user'),
+            'depositItems' => $depositItems,
+            'totalValue' => $depositItems->sum(fn (WasteTransaction $item): float => $item->total_value),
+            'totalWeight' => $depositItems->sum(fn (WasteTransaction $item): float => (float) $item->weight_kg),
+        ]);
+    }
+
+    public function photo(Request $request, WasteTransaction $transaction): StreamedResponse
+    {
+        abort_unless(
+            $request->user()->isAdmin() || $transaction->user_id === $request->user()->id,
+            403
+        );
+        abort_unless(
+            $transaction->photo_path && Storage::disk('local')->exists($transaction->photo_path),
+            404
+        );
+
+        return Storage::disk('local')->response($transaction->photo_path);
+    }
+
+    public function create(): View
+    {
+        return view('transactions.create', [
+            'categories' => WasteCategory::where('is_active', true)->orderBy('name')->get(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'items' => ['required', 'array', 'min:1', 'max:20'],
+            'items.*.waste_category_id' => [
+                'required',
+                'integer',
+                'distinct',
+                'exists:waste_categories,id',
+            ],
+            'items.*.weight_kg' => ['required', 'numeric', 'gt:0', 'max:10000'],
+            'items.*.image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $categoryIds = collect($validated['items'])
+            ->pluck('waste_category_id')
+            ->map(fn ($id): int => (int) $id);
+        $categories = WasteCategory::whereIn('id', $categoryIds)
+            ->where('is_active', true)
+            ->get()
+            ->keyBy('id');
+
+        if ($categories->count() !== $categoryIds->unique()->count()) {
+            throw ValidationException::withMessages([
+                'items' => 'Salah satu jenis sampah sudah tidak tersedia. Periksa kembali pilihanmu.',
+            ]);
+        }
+
+        $depositGroupId = (string) Str::uuid();
+
+        $storedImages = [];
+        try {
+            DB::transaction(function () use ($validated, $categories, $request, $depositGroupId, &$storedImages): void {
+                foreach ($validated['items'] as $item) {
+                    $category = $categories->get((int) $item['waste_category_id']);
+                    $image = $item['image'] ?? null;
+                    $photoPath = null;
+
+                    if ($image) {
+                        $photoPath = $image->store('waste-photos', 'local');
+                        if (! $photoPath) {
+                            throw new \RuntimeException('Foto setoran gagal disimpan.');
+                        }
+                        $storedImages[] = $photoPath;
+                    }
+
+                    WasteTransaction::create([
+                        'user_id' => $request->user()->id,
+                        'waste_category_id' => $category->id,
+                        'weight_kg' => $item['weight_kg'],
+                        'price_per_kg' => $category->price_per_kg,
+                        'notes' => $validated['notes'] ?? null,
+                        'photo_path' => $photoPath,
+                        'status' => 'pending',
+                        'deposit_group_id' => $depositGroupId,
+                    ]);
+                }
+            });
+        } catch (\Throwable $exception) {
+            Storage::disk('local')->delete($storedImages);
+            throw $exception;
+        }
+
+        return redirect()->route('dashboard')->with('status', 'Pengajuan setoran berhasil dikirim.');
+    }
+
+    public function updateStatus(
+        Request $request,
+        WasteTransaction $transaction,
+        string $status,
+        BalanceLedgerService $ledger,
+    ): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $transaction, $status, $ledger): void {
+            $lockedTransaction = WasteTransaction::whereKey($transaction->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedTransaction->status !== 'pending') {
+                abort(409, 'Setoran ini sudah diproses.');
+            }
+
+            $rejectionReason = null;
+            if ($status === 'rejected') {
+                $reasonField = 'rejection_reason_'.$lockedTransaction->id;
+                $validated = $request->validate([
+                    $reasonField => ['required', 'string', 'max:1000'],
+                ]);
+                $rejectionReason = $validated[$reasonField];
+            }
+
+            $lockedTransaction->update([
+                'status' => $status,
+                'rejection_reason' => $rejectionReason,
+            ]);
+
+            if ($status === 'approved') {
+                $ledger->credit(
+                    $lockedTransaction->user,
+                    $lockedTransaction->weight_kg * $lockedTransaction->price_per_kg,
+                    \App\Models\BalanceEntry::TYPE_DEPOSIT,
+                    'Setoran sampah '.$lockedTransaction->id.' disetujui',
+                    $lockedTransaction,
+                    auth()->user(),
+                );
+            }
+        });
+
+        return redirect()->route('dashboard')->with(
+            'status',
+            $status === 'approved' ? 'Setoran disetujui dan saldo nasabah diperbarui.' : 'Setoran ditolak.'
+        );
+    }
+}

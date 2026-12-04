@@ -1,0 +1,73 @@
+/* =========================================================
+   SampahKita - Halaman auth (login / register)
+   Simpan sebagai: public/css/auth.css
+   Dipakai bersama welcome.css (token warna, tombol, brand).
+   ========================================================= */
+
+.gf-auth {
+    position: relative; display: grid; place-items: center; padding: 2rem 16px;
+    background:
+        radial-gradient(700px 420px at 90% 0%, rgba(200, 241, 105, .4), transparent 60%),
+        radial-gradient(600px 460px at 0% 100%, rgba(34, 163, 90, .16), transparent 60%),
+        var(--cream);
+}
+.gf-auth-shell { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; width: min(460px, 100%); }
+
+.gf-auth-leaf { position: absolute; color: var(--green-500); opacity: .18; pointer-events: none; }
+.gf-auth-leaf .gf-ico { width: 100%; height: 100%; stroke-width: .9; }
+.gf-auth-leaf-1 { width: 300px; height: 300px; left: -70px; top: 40px; transform: rotate(-25deg); }
+.gf-auth-leaf-2 { width: 240px; height: 240px; right: -50px; bottom: 30px; transform: rotate(15deg); color: var(--green-900); opacity: .1; }
+
+.gf-auth-card {
+    position: relative; width: 100%; padding: 2.4rem 2.2rem 2rem; text-align: center;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 36px;
+    box-shadow: 0 40px 60px -36px rgba(15, 61, 36, .55);
+}
+.gf-auth-chips { display: flex; justify-content: center; margin-bottom: 1.3rem; }
+.gf-auth-chips span {
+    display: grid; place-items: center; width: 54px; height: 54px; border-radius: 18px; color: var(--green-900);
+    border: 4px solid var(--paper); margin: 0 -6px; box-shadow: 0 10px 16px -10px rgba(15, 61, 36, .5);
+}
+.gf-auth-chips span:nth-child(1) { transform: rotate(-8deg); }
+.gf-auth-chips span:nth-child(2) { transform: translateY(-6px); position: relative; z-index: 1; }
+.gf-auth-chips span:nth-child(3) { transform: rotate(8deg); }
+.gf-auth-chips .gf-ico { width: 26px; height: 26px; }
+
+.gf-auth-card h1 { font-family: 'Fraunces', Georgia, serif; font-weight: 700; font-size: 2.1rem; line-height: 1.1; letter-spacing: -.02em; color: var(--green-950); }
+.gf-auth-sub { margin: .6rem 0 1.6rem; color: var(--muted); }
+
+.gf-form { display: grid; gap: 1.1rem; text-align: left; }
+.gf-field label { display: block; margin-bottom: .45rem; font-size: .86rem; font-weight: 700; color: var(--green-950); }
+.gf-input {
+    display: flex; align-items: center; gap: .7rem; padding: 0 1rem; height: 54px;
+    background: #fff; border: 1.5px solid var(--line); border-radius: 18px; color: var(--muted);
+    transition: border-color .2s, box-shadow .2s;
+}
+.gf-input:focus-within { border-color: var(--green-500); box-shadow: 0 0 0 4px rgba(34, 163, 90, .16); color: var(--green-700); }
+.gf-input.has-error { border-color: #e5484d; }
+.gf-input input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: .95rem; color: var(--ink); }
+.gf-input input::placeholder { color: #9aa79e; }
+.gf-error { display: block; margin-top: .4rem; font-size: .8rem; font-weight: 600; color: #d13438; }
+
+.gf-check-row { position: relative; display: inline-flex; align-items: center; gap: .6rem; cursor: pointer; font-size: .9rem; font-weight: 600; color: var(--muted); }
+.gf-check-row input { position: absolute; opacity: 0; width: 0; height: 0; }
+.gf-checkbox { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--line); background: #fff; color: transparent; transition: background .2s, color .2s, border-color .2s; }
+.gf-checkbox .gf-ico { width: 14px; height: 14px; stroke-width: 2.8; }
+.gf-check-row input:checked + .gf-checkbox { background: var(--green-900); border-color: var(--green-900); color: var(--lime); }
+.gf-check-row input:focus-visible + .gf-checkbox { box-shadow: 0 0 0 4px rgba(34, 163, 90, .25); }
+
+.gf-btn-full { width: 100%; margin-top: .3rem; }
+.gf-auth-switch { margin-top: 1.5rem; font-size: .92rem; color: var(--muted); }
+.gf-auth-switch a { font-weight: 800; color: var(--green-700); border-bottom: 2px solid var(--lime); }
+.gf-auth-switch a:hover { color: var(--green-950); }
+.gf-auth-back { display: inline-flex; align-items: center; gap: .5rem; font-size: .9rem; font-weight: 700; color: var(--green-900); transition: gap .2s; }
+.gf-auth-back:hover { gap: .8rem; }
+.gf-auth-back .gf-ico { width: 1.05em; height: 1.05em; }
+
+.gf-alert { margin-bottom: 1.2rem; padding: .85rem 1rem; border-radius: 16px; font-size: .9rem; font-weight: 600; text-align: left; }
+.gf-alert-success { background: var(--mint); color: var(--green-700); border: 1px solid rgba(34, 163, 90, .3); }
+
+@media (max-width: 480px) {
+    .gf-auth-card { padding: 2rem 1.3rem 1.6rem; border-radius: 30px; }
+    .gf-auth-card h1 { font-size: 1.8rem; }
+}
