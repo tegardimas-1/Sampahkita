@@ -19,6 +19,13 @@ class XenditPayoutService
             throw new XenditPayoutException('API key Xendit belum dikonfigurasi.', true);
         }
 
+        if (str_starts_with($secretKey, 'xnd_public_')) {
+            throw new XenditPayoutException(
+                'XENDIT_SECRET_KEY adalah public key. Gunakan Secret API Key Development/Live yang memiliki izin Write untuk money-out.',
+                true
+            );
+        }
+
         $baseUrl = rtrim((string) config('services.xendit.base_url'), '/');
 
         try {

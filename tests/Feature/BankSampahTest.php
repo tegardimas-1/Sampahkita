@@ -803,6 +803,34 @@ class BankSampahTest extends TestCase
             && $request->hasHeader('Authorization'));
     }
 
+    public function test_public_xendit_key_is_rejected_before_request(): void
+    {
+        config([
+            'services.xendit.secret_key' => 'xnd_public_development_test-key',
+            'services.xendit.base_url' => 'https://api.xendit.co',
+        ]);
+
+        Http::preventStrayRequests();
+
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $customer = User::factory()->create(['role' => User::ROLE_USER, 'balance' => 37500]);
+        $withdrawal = $customer->balanceWithdrawals()->create([
+            'amount' => 10000,
+            'fee' => 2500,
+            'beneficiary_name' => 'Nasabah Test',
+            'beneficiary_bank' => 'bca',
+            'beneficiary_account' => '1234567890',
+            'status' => BalanceWithdrawal::STATUS_PENDING,
+            'idempotency_key' => 'withdrawal-public-key-test',
+        ]);
+
+        $this->actingAs($admin)->patch(route('admin.withdrawals.approve', $withdrawal))
+            ->assertSessionHasErrors('payout');
+
+        $this->assertSame(BalanceWithdrawal::STATUS_FAILED, $withdrawal->fresh()->status);
+        Http::assertNothingSent();
+    }
+
     public function test_definitive_xendit_failure_refunds_reserved_balance_once(): void
     {
         config([
