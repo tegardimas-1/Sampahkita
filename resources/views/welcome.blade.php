@@ -3,9 +3,6 @@
 @section('title', 'Bank Sampah Kampung Darkan Barat')
 
 @section('body')
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/welcome.css') }}">
 
 {{-- Sprite ikon (dipakai ulang lewat <use>) --}}
@@ -103,28 +100,40 @@
             <div class="gf-cards">
                 <article class="gf-card c-mint" data-reveal>
                     <span class="gf-card-no">01</span>
-                    <span class="gf-card-art"><svg class="gf-ico"><use href="#i-bottle"/></svg></span>
+                    <figure class="gf-card-art">
+                        <img src="{{ asset('images/category-plastic.jpg') }}" alt="Balok botol PET plastik yang siap diproses di fasilitas daur ulang" loading="lazy" decoding="async">
+                        <figcaption class="gf-card-credit">Foto: <a href="https://commons.wikimedia.org/wiki/File:Bales_of_PET_bottles_closeup.jpg" target="_blank" rel="noopener noreferrer">Grendelkhan</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></figcaption>
+                    </figure>
                     <h3>Plastik</h3>
                     <p>Botol dan kemasan bersih</p>
                     <a href="{{ route('register') }}">Setor plastik <svg class="gf-ico"><use href="#i-arrow"/></svg></a>
                 </article>
                 <article class="gf-card c-sun" data-reveal>
                     <span class="gf-card-no">02</span>
-                    <span class="gf-card-art"><svg class="gf-ico"><use href="#i-paper"/></svg></span>
+                    <figure class="gf-card-art">
+                        <img src="{{ asset('images/category-paper.jpg') }}" alt="Tumpukan kertas bekas yang siap dikumpulkan untuk didaur ulang" loading="lazy" decoding="async">
+                        <figcaption class="gf-card-credit">Foto: <a href="https://commons.wikimedia.org/wiki/File:20080826_Waste_Paper.jpg" target="_blank" rel="noopener noreferrer">Wutsje</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></figcaption>
+                    </figure>
                     <h3>Kertas</h3>
                     <p>Kardus, koran, dan kertas</p>
                     <a href="{{ route('register') }}">Setor kertas <svg class="gf-ico"><use href="#i-arrow"/></svg></a>
                 </article>
                 <article class="gf-card c-peach" data-reveal>
                     <span class="gf-card-no">03</span>
-                    <span class="gf-card-art"><svg class="gf-ico"><use href="#i-can"/></svg></span>
+                    <figure class="gf-card-art">
+                        <img src="{{ asset('images/category-metal.jpg') }}" alt="Tumpukan kaleng aluminium untuk didaur ulang" loading="lazy" decoding="async">
+                        <figcaption class="gf-card-credit">Foto: <a href="https://commons.wikimedia.org/wiki/Special:Redirect/page/16926250" target="_blank" rel="noopener noreferrer">David Hiser / NARA</a> · <a href="https://commons.wikimedia.org/wiki/Commons:Licensing#Material_in_the_public_domain" target="_blank" rel="noopener noreferrer">Public domain</a></figcaption>
+                    </figure>
                     <h3>Logam</h3>
                     <p>Kaleng dan barang berbahan logam</p>
                     <a href="{{ route('register') }}">Setor logam <svg class="gf-ico"><use href="#i-arrow"/></svg></a>
                 </article>
                 <article class="gf-card c-sky" data-reveal>
                     <span class="gf-card-no">04</span>
-                    <span class="gf-card-art"><svg class="gf-ico"><use href="#i-glass"/></svg></span>
+                    <figure class="gf-card-art">
+                        <img src="{{ asset('images/category-glass.jpg') }}" alt="Tempat pengumpulan botol kaca dan bahan daur ulang" loading="lazy" decoding="async">
+                        <figcaption class="gf-card-credit">Foto: <a href="https://commons.wikimedia.org/wiki/File:Recycling-Beh%C3%A4lter.jpg" target="_blank" rel="noopener noreferrer">Dafadllyn</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a></figcaption>
+                    </figure>
                     <h3>Kaca &amp; lainnya</h3>
                     <p>Pilahan lain sesuai kategori aktif</p>
                     <a href="{{ route('register') }}">Setor lainnya <svg class="gf-ico"><use href="#i-arrow"/></svg></a>

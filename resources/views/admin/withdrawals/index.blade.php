@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Kelola penarikan')
 @section('body')
-<div class="app-shell">
+<div class="app-shell dashboard-large">
     @include('admin.customers.partials.sidebar')
     <main class="dashboard-main">
         <header class="dashboard-top"><div><a class="breadcrumb" href="{{ route('dashboard') }}">Admin /</a> Kelola penarikan</div><div class="top-user">Panel admin <div class="user-avatar small-avatar admin-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div></div></header>

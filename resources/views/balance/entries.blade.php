@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Riwayat saldo')
 @section('body')
-<div class="app-shell">
+<div class="app-shell dashboard-large">
     @if ($isAdminView)
         @include('admin.customers.partials.sidebar')
     @else

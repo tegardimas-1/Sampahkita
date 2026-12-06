@@ -695,38 +695,267 @@ td strong { font-size: 12px; }
 }
 
 @media (min-width: 1201px) {
-    .admin-dashboard .sidebar { width: 280px; padding: 34px 21px 21px; }
-    .admin-dashboard .sidebar .brand { padding-bottom: 42px; font-size: 23px; }
-    .admin-dashboard .sidebar-label { font-size: 12px; }
-    .admin-dashboard .side-link { min-height: 52px; font-size: 15px; }
-    .admin-dashboard .sidebar-note { padding: 20px 16px; }
-    .admin-dashboard .sidebar-note strong { font-size: 13px; }
-    .admin-dashboard .sidebar-note small { font-size: 12px; }
-    .admin-dashboard .sidebar-user .user-meta strong { font-size: 13px; }
-    .admin-dashboard .sidebar-user .user-meta small { font-size: 12px; }
-    .admin-dashboard .dashboard-main { margin-left: 280px; }
-    .admin-dashboard .dashboard-top { font-size: 15px; }
-    .admin-dashboard .top-user { font-size: 14px; }
-    .admin-dashboard .dashboard-content { max-width: 1800px; padding: 48px 48px 56px; }
-    .admin-dashboard .welcome-row .eyebrow { font-size: 12px; }
-    .admin-dashboard .welcome-row h1 { font-size: 36px; }
-    .admin-dashboard .welcome-row p { font-size: 15px; }
-    .admin-dashboard .welcome-row > .button { min-height: 56px; font-size: 15px; }
-    .admin-dashboard .stats-grid { gap: 20px; }
-    .admin-dashboard .stat-card { min-height: 170px; padding: 25px; }
-    .admin-dashboard .stat-top { font-size: 14px; }
-    .admin-dashboard .stat-icon { width: 42px; height: 42px; font-size: 19px; }
-    .admin-dashboard .stat-card > strong { margin-top: 20px; font-size: 35px; }
-    .admin-dashboard .stat-card > strong em { font-size: 15px; }
-    .admin-dashboard .stat-card > small { font-size: 13px; }
-    .admin-dashboard .dashboard-content .stats-grid.dashboard-summary-grid .stat-card { min-height: 170px; }
-    .admin-dashboard .content-card { margin-bottom: 26px; }
-    .admin-dashboard .card-heading { min-height: 96px; padding: 22px 26px; }
-    .admin-dashboard .card-heading h2 { font-size: 19px; }
-    .admin-dashboard .card-heading p { font-size: 13px; }
-    .admin-dashboard .chart-unit { font-size: 14px; }
-    .admin-dashboard .monthly-chart { gap: 20px; padding: 30px 32px 26px; }
-    .admin-dashboard .monthly-chart-value { font-size: 13px; }
-    .admin-dashboard .monthly-chart-track { width: min(100%, 72px); height: 190px; }
-    .admin-dashboard .monthly-chart-label { font-size: 14px; }
+    .dashboard-large .sidebar { width: 280px; padding: 34px 21px 21px; }
+    .dashboard-large .sidebar .brand { padding-bottom: 42px; font-size: 23px; }
+    .dashboard-large .sidebar-label { font-size: 12px; }
+    .dashboard-large .side-link { min-height: 52px; font-size: 15px; }
+    .dashboard-large .sidebar-note { padding: 20px 16px; }
+    .dashboard-large .sidebar-note strong { font-size: 13px; }
+    .dashboard-large .sidebar-note small { font-size: 12px; }
+    .dashboard-large .sidebar-user .user-meta strong { font-size: 13px; }
+    .dashboard-large .sidebar-user .user-meta small { font-size: 12px; }
+    .dashboard-large .dashboard-main { margin-left: 280px; }
+    .dashboard-large .dashboard-top { height: 80px; padding: 0 48px; font-size: 15px; }
+    .dashboard-large .top-user { font-size: 14px; }
+    .dashboard-large .top-user .small-avatar { width: 34px; height: 34px; flex-basis: 34px; font-size: 12px; }
+    .dashboard-large .dashboard-content { max-width: 1800px; padding: 48px 48px 56px; }
+    .dashboard-large .welcome-row .eyebrow { font-size: 12px; }
+    .dashboard-large .welcome-row h1 { font-size: 36px; }
+    .dashboard-large .welcome-row p { font-size: 15px; }
+    .dashboard-large .welcome-row > .button { min-height: 56px; font-size: 15px; }
+    .dashboard-large .stats-grid { gap: 20px; }
+    .dashboard-large .stat-card { min-height: 170px; padding: 25px; }
+    .dashboard-large .stat-top { font-size: 14px; }
+    .dashboard-large .stat-icon { width: 42px; height: 42px; font-size: 19px; }
+    .dashboard-large .stat-card > strong { margin-top: 20px; font-size: 35px; }
+    .dashboard-large .stat-card > strong em { font-size: 15px; }
+    .dashboard-large .stat-card > small { font-size: 13px; }
+    .dashboard-large .dashboard-content .stats-grid.dashboard-summary-grid .stat-card { min-height: 170px; }
+    .dashboard-large .content-card { margin-bottom: 26px; }
+    .dashboard-large .card-heading { min-height: 96px; padding: 22px 26px; }
+    .dashboard-large .card-heading h2 { font-size: 19px; }
+    .dashboard-large .card-heading p { font-size: 13px; }
+    .dashboard-large .text-link { font-size: 14px; }
+    .dashboard-large th { padding: 18px 22px; font-size: 12px; }
+    .dashboard-large td { padding: 19px 22px; font-size: 14px; }
+    .dashboard-large td strong { font-size: 14px; }
+    .dashboard-large .table-sub { font-size: 12px; }
+    .dashboard-large .status-badge { padding: 7px 12px; font-size: 12px; }
+    .dashboard-large .table-wrap .button { min-height: 40px; padding: 0 14px; font-size: 12px; }
+    .dashboard-large .chart-unit { font-size: 14px; }
+    .dashboard-large .monthly-chart { gap: 20px; padding: 30px 32px 26px; }
+    .dashboard-large .monthly-chart-value { font-size: 13px; }
+    .dashboard-large .monthly-chart-track { width: min(100%, 72px); height: 190px; }
+    .dashboard-large .monthly-chart-label { font-size: 14px; }
+    .dashboard-large .form-page { max-width: 1500px; }
+    .dashboard-large .submission-layout { grid-template-columns: minmax(0, 1.5fr) minmax(300px, .75fr); gap: 28px; }
+    .dashboard-large .submission-card { padding: 36px; }
+    .dashboard-large .submission-card .form-stack,
+    .dashboard-large .account-form-card .form-stack { gap: 23px; }
+    .dashboard-large .button { min-height: 56px; padding: 0 24px; font-size: 15px; }
+    .dashboard-large .button-small { min-height: 46px; }
+    .dashboard-large .button-approve,
+    .dashboard-large .button-reject { min-height: 42px; padding: 0 14px; font-size: 12px; }
+    .dashboard-large .form-stack label,
+    .dashboard-large .report-filters label,
+    .dashboard-large .sales-form > label,
+    .dashboard-large .sales-form-row label { gap: 11px; font-size: 15px; }
+    .dashboard-large .form-stack select,
+    .dashboard-large .form-stack textarea,
+    .dashboard-large .input-suffix,
+    .dashboard-large .plain-input,
+    .dashboard-large .report-filters select,
+    .dashboard-large .sales-form select,
+    .dashboard-large .sales-form textarea { font-size: 15px; }
+    .dashboard-large .form-stack select,
+    .dashboard-large .plain-input { height: 56px; padding: 0 16px; }
+    .dashboard-large .form-stack textarea { padding: 16px; }
+    .dashboard-large .input-suffix { height: 56px; padding: 0 16px; }
+    .dashboard-large .input-suffix input { font-size: 15px; }
+    .dashboard-large .input-suffix span { font-size: 14px; }
+    .dashboard-large .estimate-box { gap: 10px; padding: 21px; }
+    .dashboard-large .estimate-box span,
+    .dashboard-large .estimate-box small,
+    .dashboard-large .form-help { font-size: 13px; }
+    .dashboard-large .estimate-box strong { font-size: 27px; }
+    .dashboard-large .submission-aside { padding: 34px 30px; }
+    .dashboard-large .submission-aside h3 { font-size: 20px; }
+    .dashboard-large .submission-aside ul { font-size: 15px; }
+    .dashboard-large .price-note { padding: 16px; }
+    .dashboard-large .price-note strong,
+    .dashboard-large .price-note p { font-size: 13px; }
+    .dashboard-large .deposit-item { gap: 20px; padding: 21px; }
+    .dashboard-large .deposit-items .card-heading h2 { font-size: 19px; }
+    .dashboard-large .deposit-items .button { min-height: 48px; font-size: 13px; }
+    .dashboard-large .report-filter-card { padding: 30px; }
+    .dashboard-large .report-filters { gap: 22px; }
+    .dashboard-large .report-filters select,
+    .dashboard-large .sales-form select,
+    .dashboard-large .sales-form textarea { min-height: 56px; padding: 13px 16px; }
+    .dashboard-large .sales-form { gap: 24px; padding: 30px; }
+    .dashboard-large .sales-form-row { gap: 20px; }
+    .dashboard-large .account-form-card { max-width: 900px; padding: 38px; }
+    .dashboard-large .field-error,
+    .dashboard-large .label-optional { font-size: 13px; }
+    .dashboard-large .rejection-form label { font-size: 13px; }
+    .dashboard-large .rejection-form textarea { min-height: 78px; padding: 11px; font-size: 13px; }
+    .dashboard-large .action-group > .rejection-form { width: min(280px, 100%); }
+    .dashboard-large .count-pill { padding: 8px 13px; font-size: 12px; }
+    .dashboard-large .pagination-wrap { padding: 20px 25px; }
+    .dashboard-large .pagination-wrap nav a,
+    .dashboard-large .pagination-wrap nav span[aria-current] span,
+    .dashboard-large .pagination-wrap nav span[aria-disabled] span { min-width: 42px; padding: 11px 13px; font-size: 13px; }
+    .dashboard-large .alert { padding: 18px 22px; font-size: 15px; }
+    .dashboard-large .empty-state { padding: 55px 28px; }
+    .dashboard-large .empty-state > div { width: 52px; height: 52px; font-size: 26px; }
+    .dashboard-large .empty-state strong { font-size: 17px; }
+    .dashboard-large .empty-state p { font-size: 14px; }
+    .dashboard-large .dashboard-footnote { font-size: 13px; }
 }
+
+.app-shell.dashboard-large { background: #f1eee5; color: #2f352f; }
+.dashboard-large .sidebar {
+    border-right: 0;
+    background: #243d30;
+}
+.dashboard-large .sidebar .brand { font-family: 'DM Sans', system-ui, sans-serif; }
+.dashboard-large .sidebar .brand-light { color: #d6c58e; }
+.dashboard-large .sidebar .brand-mark { border-radius: 4px; }
+.dashboard-large .sidebar-label { color: #bbc0b3; }
+.dashboard-large .side-link { border-radius: 2px; color: #d7d9cf; }
+.dashboard-large .side-link:hover { background: #ffffff12; color: #fff; }
+.dashboard-large .side-link.active {
+    border-left: 3px solid #d3bf82;
+    border-radius: 2px;
+    background: #344d3d;
+    color: #fff;
+}
+.dashboard-large .sidebar-note {
+    padding: 18px 4px;
+    border: 0;
+    border-top: 1px solid #ffffff35;
+    border-radius: 0;
+    background: transparent;
+}
+.dashboard-large .sidebar-note strong { color: #f0eee3; }
+.dashboard-large .sidebar-note small { color: #c3c6b8; }
+.dashboard-large .sidebar-user { border-color: #ffffff35; }
+.dashboard-large .sidebar-user .user-meta strong { color: #f0eee3; }
+.dashboard-large .sidebar-user .user-meta small { color: #c3c6b8; }
+.dashboard-large .dashboard-main { background: #f1eee5; }
+.dashboard-large .dashboard-top { border-color: #d8d3c6; background: #f8f6ef; color: #3e483f; }
+.dashboard-large .breadcrumb,
+.dashboard-large .top-user { color: #73766c; }
+.dashboard-large .dashboard-content { color: #2f352f; }
+.dashboard-large .welcome-row h1 {
+    color: #263d2e;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    letter-spacing: -.025em;
+}
+.dashboard-large .welcome-row h1 span { color: #b86f54; }
+.dashboard-large .welcome-row .eyebrow { color: #657652; }
+.dashboard-large .welcome-row p { color: #6f756c; }
+.dashboard-large .stat-card,
+.dashboard-large .content-card,
+.dashboard-large .submission-card,
+.dashboard-large .submission-aside,
+.dashboard-large .report-filter-card,
+.dashboard-large .sales-form,
+.dashboard-large .account-form-card {
+    border: 1px solid #d8d3c6;
+    border-radius: 4px;
+    background: #fbf9f2;
+    box-shadow: none;
+}
+.dashboard-large .stat-card {
+    border-top: 3px solid #71835f;
+}
+.dashboard-large .stats-grid .stat-card:nth-child(2) { border-top-color: #b86f54; }
+.dashboard-large .stats-grid .stat-card:nth-child(3) { border-top-color: #b49b5b; }
+.dashboard-large .stat-top { color: #6f756c; }
+.dashboard-large .stat-card > strong {
+    color: #263d2e;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    letter-spacing: -.03em;
+}
+.dashboard-large .stat-card > strong em,
+.dashboard-large .stat-card > small { color: #74786d; }
+.dashboard-large .stat-icon {
+    border-radius: 0;
+    border-bottom: 2px solid currentColor;
+    background: transparent;
+}
+.dashboard-large .mint-icon { color: #526b4c; }
+.dashboard-large .green-icon { color: #66774b; }
+.dashboard-large .amber-icon { color: #9c7442; }
+.dashboard-large .blue-icon { color: #687365; }
+.dashboard-large .card-heading { border-color: #d8d3c6; }
+.dashboard-large .card-heading h2 {
+    color: #263d2e;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+}
+.dashboard-large .card-heading p,
+.dashboard-large .table-sub { color: #74786d; }
+.dashboard-large .table-wrap { background: #fbf9f2; }
+.dashboard-large th { background: #eeeadf; color: #5d6258; }
+.dashboard-large td { border-color: #e3ded2; color: #4b5249; }
+.dashboard-large tbody tr:nth-child(even) td { background: #f6f3eb; }
+.dashboard-large .status-badge,
+.dashboard-large .count-pill { border-radius: 3px; }
+.dashboard-large .status-pending { background: #eee5ce; color: #78663b; }
+.dashboard-large .status-approved { background: #e3e9dc; color: #456044; }
+.dashboard-large .status-rejected { background: #f0e2db; color: #8d4e3e; }
+.dashboard-large .count-pill { background: #eee5ce; color: #78663b; }
+.dashboard-large .button {
+    border-radius: 4px;
+    box-shadow: none;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.dashboard-large .button:hover { transform: none; filter: none; }
+.dashboard-large .button-green,
+.dashboard-large .button-approve { background: #365640; color: #fbf9f2; }
+.dashboard-large .button-green:hover,
+.dashboard-large .button-approve:hover { background: #263d2e; }
+.dashboard-large .button-outline { border-color: #aaa894; background: transparent; color: #354638; }
+.dashboard-large .button-reject { background: #f0e2db; color: #8d4e3e; }
+.dashboard-large .button-reject:hover { background: #e8d0c5; }
+.dashboard-large .text-link { color: #456044; }
+.dashboard-large .empty-state > div { border-radius: 4px; background: #e3e9dc; color: #526b4c; }
+.dashboard-large .empty-state strong { color: #3d4c3e; }
+.dashboard-large .empty-state p { color: #74786d; }
+.dashboard-large .form-stack select,
+.dashboard-large .form-stack textarea,
+.dashboard-large .input-suffix,
+.dashboard-large .plain-input,
+.dashboard-large .report-filters select,
+.dashboard-large .sales-form select,
+.dashboard-large .sales-form textarea {
+    border-color: #cfcabb;
+    border-radius: 4px;
+    background: #fffdf8;
+    color: #3f493f;
+}
+.dashboard-large .input-wrap { border-color: #cfcabb; border-radius: 4px; }
+.dashboard-large .input-wrap:focus-within,
+.dashboard-large .form-stack select:focus,
+.dashboard-large .form-stack textarea:focus,
+.dashboard-large .input-suffix:focus-within {
+    border-color: #657652;
+    box-shadow: 0 0 0 2px #65765224;
+}
+.dashboard-large .estimate-box,
+.dashboard-large .price-note,
+.dashboard-large .deposit-item,
+.dashboard-large .approval-banner,
+.dashboard-large .rejection-reason-notice {
+    border-radius: 4px;
+    box-shadow: none;
+}
+.dashboard-large .estimate-box { border-color: #d8d3c6; background: #f3f0e6; }
+.dashboard-large .estimate-box strong,
+.dashboard-large .price-note strong { color: #456044; }
+.dashboard-large .submission-aside { border-color: #d8d3c6; background: #eeeadf; }
+.dashboard-large .submission-aside h3 { color: #354638; }
+.dashboard-large .submission-aside ul,
+.dashboard-large .price-note p { color: #6f756c; }
+.dashboard-large .deposit-item { border-color: #d8d3c6; background: #f8f6ef; }
+.dashboard-large .alert,
+.dashboard-large .approval-banner { border-radius: 4px; }
+.dashboard-large .dashboard-footnote { color: #74786d; }
+.receipt-page { background: #f1eee5; }
+.receipt-card { border-color: #d8d3c6; border-radius: 4px; background: #fbf9f2; box-shadow: none; }
+.receipt-header h1,
+.receipt-title h2 { font-family: Georgia, 'Times New Roman', serif; color: #263d2e; }
+.receipt-details > div { border-color: #e3ded2; }

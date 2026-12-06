@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Ajukan setoran')
 @section('body')
-<div class="app-shell">
+<div class="app-shell dashboard-large">
     <aside class="sidebar">
         <a class="brand" href="{{ route('dashboard') }}"><x-brand-mark /><span>Sampah<span class="brand-light">Kita</span></span></a>
         <div class="sidebar-label">MENU UTAMA</div><a class="side-link" href="{{ route('dashboard') }}"><span>▦</span> Ringkasan</a><a class="side-link active" href="{{ route('transactions.create') }}"><span>＋</span> Setor sampah</a><a class="side-link" href="{{ route('balance.entries.index') }}"><span>◈</span> Riwayat saldo</a>

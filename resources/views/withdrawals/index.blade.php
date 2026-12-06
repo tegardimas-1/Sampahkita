@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Tarik saldo')
 @section('body')
-<div class="app-shell">
+<div class="app-shell dashboard-large">
     <aside class="sidebar">
         <a class="brand" href="{{ route('dashboard') }}"><x-brand-mark /><span>Sampah<span class="brand-light">Kita</span></span></a>
         <div class="sidebar-label">MENU NASABAH</div>
