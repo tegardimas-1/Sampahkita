@@ -8,7 +8,7 @@
     </div>
     <article class="receipt-card">
         <header class="receipt-header">
-            <div class="brand-mark">↻</div>
+            <x-brand-mark />
             <div><h1>SampahKita</h1><p>Bank Sampah Kampung Darkan Barat</p></div>
             <span class="receipt-status status-badge status-{{ $transaction->status }}">{{ ['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'][$transaction->status] ?? $transaction->status }}</span>
         </header>

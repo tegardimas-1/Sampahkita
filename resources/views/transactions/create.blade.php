@@ -3,7 +3,7 @@
 @section('body')
 <div class="app-shell">
     <aside class="sidebar">
-        <a class="brand" href="{{ route('dashboard') }}"><span class="brand-mark">↻</span><span>Sampah<span class="brand-light">Kita</span></span></a>
+        <a class="brand" href="{{ route('dashboard') }}"><x-brand-mark /><span>Sampah<span class="brand-light">Kita</span></span></a>
         <div class="sidebar-label">MENU UTAMA</div><a class="side-link" href="{{ route('dashboard') }}"><span>▦</span> Ringkasan</a><a class="side-link active" href="{{ route('transactions.create') }}"><span>＋</span> Setor sampah</a><a class="side-link" href="{{ route('balance.entries.index') }}"><span>◈</span> Riwayat saldo</a>
         <div class="sidebar-note"><span>♻</span><strong>Setiap langkahmu berarti.</strong><small>Terima kasih sudah ikut menjaga bumi.</small></div>
         <div class="sidebar-user"><div class="user-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div><div class="user-meta"><strong>{{ auth()->user()->name }}</strong><small>Nasabah</small></div><form method="POST" action="{{ route('logout') }}">@csrf<button class="logout-icon logout-button" type="submit"><span aria-hidden="true">⇥</span><span class="logout-label">Keluar</span></button></form></div>

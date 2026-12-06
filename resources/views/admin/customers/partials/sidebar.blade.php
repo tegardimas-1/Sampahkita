@@ -1,5 +1,5 @@
 <aside class="sidebar">
-    <a class="brand" href="{{ route('dashboard') }}"><span class="brand-mark">↻</span><span>Sampah<span class="brand-light">Kita</span></span></a>
+    <a class="brand" href="{{ route('dashboard') }}"><x-brand-mark /><span>Sampah<span class="brand-light">Kita</span></span></a>
     <div class="sidebar-label">MENU ADMIN</div>
     <a class="side-link" href="{{ route('dashboard') }}"><span>▦</span> Ringkasan</a>
     <a class="side-link active" href="{{ route('admin.customers.index') }}"><span>♙</span> Kelola nasabah</a>

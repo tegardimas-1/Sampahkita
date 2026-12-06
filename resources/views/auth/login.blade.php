@@ -30,7 +30,7 @@
 
     <main class="gf-auth-shell">
         <a class="gf-brand" href="{{ route('home') }}">
-            <span class="gf-brand-mark"><svg class="gf-ico"><use href="#i-recycle"/></svg></span>
+            <x-brand-mark class="gf-brand-mark" />
             <span class="gf-brand-text">Sampah<b>Kita</b><small>Bank Sampah Darkan Barat</small></span>
         </a>
 

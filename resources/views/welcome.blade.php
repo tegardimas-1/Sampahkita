@@ -31,7 +31,7 @@
     {{-- ============ NAVIGASI ============ --}}
     <header class="gf-nav">
         <a class="gf-brand" href="{{ route('home') }}">
-            <span class="gf-brand-mark"><svg class="gf-ico"><use href="#i-recycle"/></svg></span>
+            <x-brand-mark class="gf-brand-mark" />
             <span class="gf-brand-text">Sampah<b>Kita</b><small>Bank Sampah Darkan Barat</small></span>
         </a>
         <nav class="gf-links" aria-label="Navigasi utama">
@@ -66,34 +66,18 @@
                 <p class="gf-scope">Untuk warga RT 31, RT 57, dan RT 35</p>
             </div>
 
-            <div class="gf-scene" data-reveal aria-label="Ilustrasi sampah terpilah dan tabungan">
-                <div class="gf-scene-glow"></div>
-                <span class="gf-scene-chip gf-chip-top"><svg class="gf-ico"><use href="#i-sparkle"/></svg> Pilah dengan bijak</span>
-
-                <div class="gf-basket">
-                    <div class="gf-basket-top">
-                        <span>Setoran terpilah</span>
-                        <span class="gf-live"><i></i> Aktif</span>
-                    </div>
-                    <div class="gf-tiles">
-                        <div class="gf-tile t-mint"><svg class="gf-ico"><use href="#i-bottle"/></svg><small>Plastik</small></div>
-                        <div class="gf-tile t-sun"><svg class="gf-ico"><use href="#i-paper"/></svg><small>Kertas</small></div>
-                        <div class="gf-tile t-peach"><svg class="gf-ico"><use href="#i-can"/></svg><small>Logam</small></div>
-                    </div>
-                    <div class="gf-basket-foot">
-                        <span class="gf-check"><svg class="gf-ico"><use href="#i-check"/></svg></span>
-                        <span><strong>Setiap pilahan punya nilai</strong><small>Saldo diperbarui setelah diverifikasi</small></span>
-                    </div>
-                </div>
-
-                <div class="gf-sticker">
-                    <svg class="gf-ico"><use href="#i-recycle"/></svg>
-                    <strong>Lebih bersih</strong>
-                    <small>dimulai dari rumah</small>
-                </div>
-                <span class="gf-leaf gf-leaf-1"><svg class="gf-ico"><use href="#i-leaf"/></svg></span>
-                <span class="gf-leaf gf-leaf-2"><svg class="gf-ico"><use href="#i-leaf"/></svg></span>
-            </div>
+            <figure class="gf-scene" data-reveal>
+                <img
+                    class="gf-scene-photo"
+                    src="{{ asset('images/waste-sorting-woman.jpg') }}"
+                    alt="Seorang perempuan mengumpulkan sampah yang dapat didaur ulang"
+                    fetchpriority="high"
+                >
+                <figcaption class="gf-scene-caption">
+                    <strong>Pilah dan daur ulang bersama</strong>
+                    <small>Foto oleh <a href="https://commons.wikimedia.org/wiki/File:202410_%E6%AD%A3%E5%9C%A8%E6%95%B4%E7%90%86%E5%B7%B2%E7%B6%93%E6%94%B6%E9%9B%86%E5%A5%BD%E5%8F%AF%E5%9B%9E%E6%94%B6%E5%9E%83%E5%9C%BE%E7%9A%84%E4%B8%AD%E5%B9%B4%E5%A9%A6%E5%A5%B3.jpg" target="_blank" rel="noopener noreferrer">Junyu-K / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></small>
+                </figcaption>
+            </figure>
         </section>
 
         {{-- ============ TICKER ============ --}}
@@ -258,7 +242,7 @@
 
     <footer class="gf-footer">
         <a class="gf-brand" href="{{ route('home') }}">
-            <span class="gf-brand-mark"><svg class="gf-ico"><use href="#i-recycle"/></svg></span>
+            <x-brand-mark class="gf-brand-mark" />
             <span class="gf-brand-text">Sampah<b>Kita</b><small>Bank Sampah Darkan Barat</small></span>
         </a>
         <span>Pilah, setor, dan tumbuh bersama.</span>

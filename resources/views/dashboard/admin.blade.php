@@ -3,10 +3,10 @@
 @section('title', 'Dashboard admin')
 
 @section('body')
-<div class="app-shell">
+<div class="app-shell admin-dashboard">
     <aside class="sidebar">
         <a class="brand" href="{{ route('dashboard') }}">
-            <span class="brand-mark">↻</span>
+            <x-brand-mark />
             <span>Sampah<span class="brand-light">Kita</span></span>
         </a>
 
