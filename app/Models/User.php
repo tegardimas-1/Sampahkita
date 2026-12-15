@@ -8,8 +8,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Auth\Passwords\CanResetPassword;
+use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
+use Illuminate\Auth\MustVerifyEmail;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmailContract
 {
     public const ROLE_ADMIN = 'admin';
 
@@ -22,7 +25,7 @@ class User extends Authenticatable
     public const ACCOUNT_REJECTED = 'rejected';
 
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, CanResetPassword, MustVerifyEmail;
 
     /**
      * The attributes that are mass assignable.
@@ -37,6 +40,8 @@ class User extends Authenticatable
         'password',
         'role',
         'account_status',
+        'withdrawal_pin',
+        'two_factor_enabled',
     ];
 
     /**
@@ -46,6 +51,7 @@ class User extends Authenticatable
      */
     protected $hidden = [
         'password',
+        'withdrawal_pin',
         'remember_token',
     ];
 
@@ -60,6 +66,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'balance' => 'decimal:2',
+            'two_factor_enabled' => 'boolean',
         ];
     }
 
@@ -81,5 +88,10 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function depositSchedules(): HasMany
+    {
+        return $this->hasMany(DepositSchedule::class);
     }
 }

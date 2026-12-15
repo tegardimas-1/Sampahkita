@@ -38,6 +38,26 @@ return [
     'xendit' => [
         'secret_key' => env('XENDIT_SECRET_KEY'),
         'base_url' => env('XENDIT_BASE_URL', 'https://api.xendit.co'),
+        'callback_token' => env('XENDIT_CALLBACK_TOKEN'),
+    ],
+
+    'captcha' => [
+        'turnstile_site_key' => env('TURNSTILE_SITE_KEY'),
+        'turnstile_secret_key' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
+    'sms' => [
+        'provider' => env('SMS_PROVIDER'),
+        'api_url' => env('SMS_API_URL'),
+        'api_key' => env('SMS_API_KEY'),
+        'from' => env('SMS_FROM'),
+    ],
+
+    'whatsapp' => [
+        'provider' => env('WHATSAPP_PROVIDER'),
+        'api_url' => env('WHATSAPP_API_URL'),
+        'api_token' => env('WHATSAPP_API_TOKEN'),
+        'sender' => env('WHATSAPP_SENDER'),
     ],
 
 ];

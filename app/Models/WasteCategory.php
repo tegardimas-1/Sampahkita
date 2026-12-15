@@ -31,4 +31,9 @@ class WasteCategory extends Model
     {
         return $this->hasMany(CollectorSale::class);
     }
+
+    public function priceHistories(): HasMany
+    {
+        return $this->hasMany(WasteCategoryPriceHistory::class);
+    }
 }

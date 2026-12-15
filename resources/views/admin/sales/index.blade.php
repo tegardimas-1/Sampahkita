@@ -46,7 +46,7 @@
                             <tr><td>{{ $sale->sale_date->format('d M Y') }}</td><td>{{ $sale->buyer_name }}</td><td>{{ $sale->category->name }}</td><td>{{ number_format((float) $sale->weight_kg, 2, ',', '.') }} kg</td><td>Rp {{ number_format((float) $sale->price_per_kg, 0, ',', '.') }}</td><td>Rp {{ number_format($sale->total_value, 0, ',', '.') }}</td><td>{{ $sale->recorder?->name ?? '—' }}</td></tr>
                         @endforeach
                     </tbody></table></div>
-                    <div class="pagination-wrap">{{ $sales->links() }}</div>
+                    @include('partials.pagination', ['paginator' => $sales])
                 @endif
             </section>
         </div>

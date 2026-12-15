@@ -11,6 +11,8 @@ use App\Services\XenditPayoutService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use App\Notifications\WithdrawalStatusChanged;
+use App\Services\ExternalMessagingService;
 
 class AdminWithdrawalController extends Controller
 {
@@ -87,6 +89,8 @@ class AdminWithdrawalController extends Controller
                 );
             }
         });
+        $withdrawal->refresh();
+        $withdrawal->user->notify(new WithdrawalStatusChanged($withdrawal));
 
         return redirect()->route('admin.withdrawals.index')->with(
             'status',
@@ -94,7 +98,11 @@ class AdminWithdrawalController extends Controller
         );
     }
 
-    public function reject(BalanceWithdrawal $withdrawal, BalanceLedgerService $ledger): RedirectResponse
+    public function reject(
+        BalanceWithdrawal $withdrawal,
+        BalanceLedgerService $ledger,
+        ExternalMessagingService $messaging,
+    ): RedirectResponse
     {
         DB::transaction(function () use ($withdrawal, $ledger): void {
             $locked = BalanceWithdrawal::whereKey($withdrawal->id)->lockForUpdate()->firstOrFail();
@@ -117,6 +125,10 @@ class AdminWithdrawalController extends Controller
                 auth()->user(),
             );
         });
+
+        $withdrawal->refresh();
+        $withdrawal->user->notify(new WithdrawalStatusChanged($withdrawal));
+        $messaging->sendStatusToUser($withdrawal->user, 'Permintaan penarikan SampahKita ditolak dan saldo dikembalikan.');
 
         return redirect()->route('admin.withdrawals.index')->with(
             'status',
@@ -170,6 +182,9 @@ class AdminWithdrawalController extends Controller
             }
         });
 
+        $withdrawal->refresh();
+        $withdrawal->user->notify(new WithdrawalStatusChanged($withdrawal));
+
         return redirect()->route('admin.withdrawals.index')->with(
             'status',
             $status === BalanceWithdrawal::STATUS_FAILED
@@ -204,5 +219,8 @@ class AdminWithdrawalController extends Controller
                 auth()->user(),
             );
         });
+
+        $withdrawal->refresh();
+        $withdrawal->user->notify(new WithdrawalStatusChanged($withdrawal));
     }
 }

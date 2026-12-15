@@ -27,7 +27,7 @@ class BalanceLedgerController extends Controller
             'entries' => $user->balanceEntries()
                 ->with('actor')
                 ->latest()
-                ->paginate(20),
+                ->paginate(10),
             'isAdminView' => auth()->user()->isAdmin(),
         ]);
     }

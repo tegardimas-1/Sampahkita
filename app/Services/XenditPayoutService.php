@@ -8,6 +8,40 @@ use Illuminate\Support\Facades\Http;
 
 class XenditPayoutService
 {
+    public function getPayout(BalanceWithdrawal $withdrawal): ?array
+    {
+        $secretKey = config('services.xendit.secret_key');
+        if (! is_string($secretKey) || $secretKey === '' || str_starts_with($secretKey, 'xnd_public_')) {
+            return null;
+        }
+
+        $reference = $withdrawal->payout_reference ?: $withdrawal->idempotency_key;
+        $baseUrl = rtrim((string) config('services.xendit.base_url'), '/');
+        $response = Http::withBasicAuth($secretKey, '')
+            ->acceptJson()
+            ->timeout(20)
+            ->get($baseUrl.'/v2/payouts/'.$reference);
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        $payload = $response->json();
+        if (! is_array($payload)) {
+            return null;
+        }
+
+        $providerStatus = strtoupper((string) ($payload['status'] ?? ''));
+        $status = match ($providerStatus) {
+            'ACCEPTED', 'PENDING_COMPLIANCE_ASSESSMENT' => BalanceWithdrawal::STATUS_QUEUED,
+            'REQUESTED' => BalanceWithdrawal::STATUS_PROCESSED,
+            'SUCCEEDED' => BalanceWithdrawal::STATUS_COMPLETED,
+            'FAILED', 'COMPLIANCE_REJECTED', 'CANCELLED', 'REVERSED' => BalanceWithdrawal::STATUS_FAILED,
+            default => null,
+        };
+
+        return $status ? ['status' => $status] : null;
+    }
     /**
      * @return array{status: string, reference_id: string}
      */

@@ -1,1 +1,138 @@
 import './bootstrap';
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}
+
+window.toggleSampahKitaTheme = function () {
+    const isDark = document.documentElement.classList.toggle('theme-dark');
+    try {
+        localStorage.setItem('sampahkita-theme', isDark ? 'dark' : 'light');
+    } catch (_) {}
+
+    document.querySelector('[data-theme-toggle]')?.setAttribute('aria-pressed', String(isDark));
+};
+
+document.querySelector('[data-theme-toggle]')?.setAttribute(
+    'aria-pressed',
+    String(document.documentElement.classList.contains('theme-dark')),
+);
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+document.querySelectorAll('[data-photo-carousel]').forEach((carousel) => {
+    const slides = Array.from(carousel.querySelectorAll('[data-carousel-slide]'));
+    const dots = Array.from(carousel.querySelectorAll('[data-carousel-dot]'));
+    const counter = carousel.querySelector('[data-carousel-counter]');
+    const previousButton = carousel.querySelector('[data-carousel-previous]');
+    const nextButton = carousel.querySelector('[data-carousel-next]');
+
+    if (slides.length < 2 || ! counter || ! previousButton || ! nextButton) return;
+
+    let activeIndex = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-active')));
+    let swipeStart = null;
+
+    const updateSlide = (index) => {
+        activeIndex = (index + slides.length) % slides.length;
+
+        slides.forEach((slide, slideIndex) => {
+            const isActive = slideIndex === activeIndex;
+            slide.classList.toggle('is-active', isActive);
+            slide.setAttribute('aria-hidden', String(! isActive));
+        });
+
+        dots.forEach((dot, dotIndex) => {
+            dot.setAttribute('aria-pressed', String(dotIndex === activeIndex));
+        });
+
+        counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    };
+
+    previousButton.addEventListener('click', () => {
+        updateSlide(activeIndex - 1);
+    });
+
+    nextButton.addEventListener('click', () => {
+        updateSlide(activeIndex + 1);
+    });
+
+    dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+            updateSlide(Number(dot.dataset.carouselDot));
+        });
+    });
+
+    carousel.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            updateSlide(activeIndex - 1);
+        } else if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            updateSlide(activeIndex + 1);
+        }
+    });
+
+    carousel.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'touch' || (event.target instanceof Element && event.target.closest('button'))) return;
+        swipeStart = { x: event.clientX, y: event.clientY };
+    }, { passive: true });
+
+    carousel.addEventListener('pointerup', (event) => {
+        if (! swipeStart) return;
+
+        const deltaX = event.clientX - swipeStart.x;
+        const deltaY = event.clientY - swipeStart.y;
+        swipeStart = null;
+
+        if (Math.abs(deltaX) < 45 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+
+        updateSlide(activeIndex + (deltaX < 0 ? 1 : -1));
+    });
+
+    carousel.addEventListener('pointercancel', () => {
+        swipeStart = null;
+    });
+
+    updateSlide(activeIndex);
+});
+
+if (! reducedMotion && 'IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+            if (! entry.isIntersecting) return;
+
+            entry.target.classList.add('is-revealed');
+            observer.unobserve(entry.target);
+        });
+    }, {
+        threshold: 0.12,
+        rootMargin: '0px 0px -36px',
+    });
+
+    document.querySelectorAll('[data-reveal]').forEach((element, index) => {
+        element.style.animationDelay = `${Math.min(index * 70, 280)}ms`;
+        revealObserver.observe(element);
+    });
+} else {
+    document.querySelectorAll('[data-reveal]').forEach((element) => {
+        element.classList.add('is-revealed');
+    });
+}
+
+document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+        const targetId = link.getAttribute('href');
+        if (! targetId || targetId === '#') return;
+
+        const target = document.querySelector(targetId);
+        if (! target) return;
+
+        event.preventDefault();
+        target.scrollIntoView({
+            behavior: reducedMotion ? 'auto' : 'smooth',
+            block: 'start',
+        });
+    });
+});

@@ -2,16 +2,7 @@
 @section('title', 'Tarik saldo')
 @section('body')
 <div class="app-shell dashboard-large">
-    <aside class="sidebar">
-        <a class="brand" href="{{ route('dashboard') }}"><x-brand-mark /><span>Sampah<span class="brand-light">Kita</span></span></a>
-        <div class="sidebar-label">MENU NASABAH</div>
-        <a class="side-link" href="{{ route('dashboard') }}"><span>▦</span> Ringkasan</a>
-        <a class="side-link" href="{{ route('transactions.create') }}"><span>＋</span> Setor sampah</a>
-        <a class="side-link" href="{{ route('balance.entries.index') }}"><span>◈</span> Riwayat saldo</a>
-        <a class="side-link active" href="{{ route('withdrawals.index') }}"><span>↗</span> Tarik saldo</a>
-        <div class="sidebar-note"><span>◈</span><strong>Penarikan aman</strong><small>Saldo ditahan selama admin meninjau permintaan.</small></div>
-        <div class="sidebar-user"><div class="user-avatar">{{ strtoupper(substr($user->name, 0, 1)) }}</div><div class="user-meta"><strong>{{ $user->name }}</strong><small>Nasabah</small></div><form method="POST" action="{{ route('logout') }}">@csrf<button class="logout-icon logout-button" type="submit"><span aria-hidden="true">⇥</span><span class="logout-label">Keluar</span></button></form></div>
-    </aside>
+    @include('partials.customer-sidebar')
     <main class="dashboard-main">
         <header class="dashboard-top"><div><a class="breadcrumb" href="{{ route('dashboard') }}">Dashboard /</a> Tarik saldo</div><div class="top-user">Akun nasabah <div class="user-avatar small-avatar">{{ strtoupper(substr($user->name, 0, 1)) }}</div></div></header>
         <div class="dashboard-content form-page">
@@ -48,6 +39,14 @@
                             <div class="input-suffix"><span>Rp</span><input type="number" name="amount" value="{{ old('amount') }}" min="{{ $minimum }}" max="1000000000" step="1" placeholder="Minimal {{ number_format($minimum, 0, ',', '.') }}" required></div>
                         </label>
                         @error('amount')<small class="field-error">{{ $message }}</small>@enderror
+                        @if ($user->withdrawal_pin)
+                            <label>PIN penarikan
+                                <input class="plain-input" type="password" name="withdrawal_pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
+                            </label>
+                            @error('withdrawal_pin')<small class="field-error">{{ $message }}</small>@enderror
+                        @else
+                            <div class="approval-notice"><strong>PIN belum dibuat</strong><span><a class="text-link" href="{{ route('account.security') }}">Buat PIN penarikan di menu keamanan akun</a> untuk melindungi permintaan penarikan.</span></div>
+                        @endif
                         <div class="estimate-box"><span>Biaya transfer (dipotong dari saldo)</span><strong>{{ $fee === null ? 'Belum dikonfigurasi' : 'Rp '.number_format($fee, 0, ',', '.') }}</strong><small>Saldo yang ditahan = nominal penarikan + biaya transfer.</small></div>
                         <div class="approval-notice"><strong>Perlu persetujuan admin</strong><span>Saldo akan ditahan saat permintaan dikirim. Jika ditolak atau payout gagal, saldo termasuk biaya akan dikembalikan.</span></div>
                         <button class="button button-green button-full" type="submit" @disabled($fee === null)>Kirim permintaan penarikan <span>→</span></button>
@@ -66,7 +65,7 @@
                             <tr><td>{{ $withdrawal->created_at->format('d M Y H:i') }}</td><td>{{ strtoupper($withdrawal->beneficiary_bank) }} · {{ $withdrawal->beneficiary_account }}<small class="table-sub">{{ $withdrawal->beneficiary_name }}</small></td><td>Rp {{ number_format($withdrawal->amount, 0, ',', '.') }}</td><td>Rp {{ number_format($withdrawal->fee, 0, ',', '.') }}</td><td><span class="status-badge status-{{ $withdrawal->status }}">{{ ['pending' => 'Menunggu admin', 'processing' => 'Mengirim', 'queued' => 'Antrean Xendit', 'processed' => 'Diproses bank', 'completed' => 'Selesai', 'failed' => 'Gagal · saldo kembali', 'rejected' => 'Ditolak · saldo kembali'][$withdrawal->status] ?? $withdrawal->status }}</span></td></tr>
                         @endforeach
                     </tbody></table></div>
-                    <div class="pagination-wrap">{{ $withdrawals->links() }}</div>
+                    @include('partials.pagination', ['paginator' => $withdrawals])
                 @endif
             </section>
         </div>

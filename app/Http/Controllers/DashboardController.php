@@ -8,6 +8,8 @@ use App\Models\BalanceWithdrawal;
 use App\Models\WasteCategory;
 use App\Models\WasteTransaction;
 use Illuminate\Contracts\View\View;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -57,48 +59,72 @@ class DashboardController extends Controller
                 'rts' => config('bank-sampah.rts', []),
                 'transactions' => WasteTransaction::with(['user', 'category'])
                     ->latest()
-                    ->limit(10)
-                    ->get(),
+                    ->paginate(10, ['*'], 'transactions_page')
+                    ->fragment('setoran'),
                 'withdrawals' => BalanceWithdrawal::with('user')
                     ->latest()
-                    ->limit(6)
-                    ->get(),
+                    ->paginate(6, ['*'], 'withdrawals_page')
+                    ->fragment('riwayat-penarikan'),
             ]);
         }
 
         if ($user->role === User::ROLE_USER) {
-            $depositGroupIds = WasteTransaction::where('user_id', $user->id)
+            $depositPageName = 'deposits_page';
+            $depositPageSize = 5;
+            $groupedDeposits = $user->wasteTransactions()
                 ->whereNotNull('deposit_group_id')
                 ->select('deposit_group_id')
-                ->groupBy('deposit_group_id')
-                ->orderByRaw('MAX(id) DESC')
-                ->pluck('deposit_group_id');
-            $legacyTransactionIds = WasteTransaction::where('user_id', $user->id)
+                ->selectRaw('NULL as transaction_id')
+                ->selectRaw('MAX(id) as latest_id')
+                ->groupBy('deposit_group_id');
+            $legacyDeposits = $user->wasteTransactions()
                 ->whereNull('deposit_group_id')
-                ->latest()
-                ->pluck('id');
-            $transactions = WasteTransaction::with('category')
-                ->where('user_id', $user->id)
-                ->where(function ($query) use ($depositGroupIds, $legacyTransactionIds): void {
+                ->selectRaw('NULL as deposit_group_id')
+                ->selectRaw('id as transaction_id')
+                ->selectRaw('id as latest_id');
+            $depositGroups = DB::query()
+                ->fromSub($groupedDeposits->unionAll($legacyDeposits), 'deposit_groups')
+                ->orderByDesc('latest_id')
+                ->paginate($depositPageSize, ['deposit_group_id', 'transaction_id', 'latest_id'], $depositPageName);
+
+            $pageGroups = $depositGroups->getCollection();
+            $depositGroupIds = $pageGroups->pluck('deposit_group_id')->filter()->values();
+            $legacyTransactionIds = $pageGroups->pluck('transaction_id')->filter()->values();
+            $transactionQuery = $user->wasteTransactions()->with('category');
+
+            if ($depositGroupIds->isNotEmpty() && $legacyTransactionIds->isNotEmpty()) {
+                $transactionQuery->where(function ($query) use ($depositGroupIds, $legacyTransactionIds): void {
                     $query->whereIn('deposit_group_id', $depositGroupIds)
                         ->orWhereIn('id', $legacyTransactionIds);
-                })
-                ->latest()
-                ->get();
-            $depositGroups = $transactions
+                });
+            } elseif ($depositGroupIds->isNotEmpty()) {
+                $transactionQuery->whereIn('deposit_group_id', $depositGroupIds);
+            } elseif ($legacyTransactionIds->isNotEmpty()) {
+                $transactionQuery->whereIn('id', $legacyTransactionIds);
+            }
+
+            $transactionsByGroup = $transactionQuery->get()
                 ->groupBy(fn (WasteTransaction $transaction): string => $transaction->deposit_group_id
                     ? 'group-'.$transaction->deposit_group_id
-                    : 'transaction-'.$transaction->id)
-                ->map(fn ($group) => $group->sortBy('id')->values())
-                ->sortByDesc(fn ($group): int => (int) $group->max('id'))
-                ->values();
+                    : 'transaction-'.$transaction->id);
+            $depositGroups->setCollection($pageGroups->map(function ($group) use ($transactionsByGroup) {
+                $groupKey = $group->deposit_group_id !== null
+                    ? 'group-'.$group->deposit_group_id
+                    : 'transaction-'.$group->transaction_id;
+
+                return $transactionsByGroup->get($groupKey, collect())->sortBy('id')->values();
+            }));
+            $depositGroups->fragment('riwayat-setoran');
 
             return view('dashboard.customer', [
                 'user' => $user,
                 'totalWeight' => $user->wasteTransactions()->where('status', 'approved')->sum('weight_kg'),
                 'pendingCount' => $user->wasteTransactions()->where('status', 'pending')->count(),
                 'depositGroups' => $depositGroups,
-                'withdrawals' => $user->balanceWithdrawals()->latest()->limit(5)->get(),
+                'withdrawals' => $user->balanceWithdrawals()
+                    ->latest()
+                    ->paginate(5, ['*'], 'withdrawals_page')
+                    ->fragment('riwayat-penarikan'),
             ]);
         }
 

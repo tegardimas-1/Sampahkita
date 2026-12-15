@@ -2,15 +2,7 @@
 @section('title', 'Kelola nasabah')
 @section('body')
 <div class="app-shell dashboard-large">
-    <aside class="sidebar">
-        <a class="brand" href="{{ route('dashboard') }}"><x-brand-mark /><span>Sampah<span class="brand-light">Kita</span></span></a>
-        <div class="sidebar-label">MENU ADMIN</div>
-        <a class="side-link" href="{{ route('dashboard') }}"><span>▦</span> Ringkasan</a>
-        <a class="side-link active" href="{{ route('admin.customers.index') }}"><span>♙</span> Kelola nasabah @if ($pendingCount > 0)<span class="nav-count">{{ $pendingCount }}</span>@endif</a>
-        <a class="side-link" href="{{ route('dashboard') }}#setoran"><span>⇄</span> Kelola setoran</a>
-        <div class="sidebar-note"><span>♙</span><strong>Verifikasi nasabah</strong><small>Nasabah baru dapat login setelah akun disetujui admin.</small></div>
-        <div class="sidebar-user"><div class="user-avatar admin-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div><div class="user-meta"><strong>{{ auth()->user()->name }}</strong><small>Admin</small></div><form method="POST" action="{{ route('logout') }}">@csrf<button class="logout-icon logout-button" type="submit"><span aria-hidden="true">⇥</span><span class="logout-label">Keluar</span></button></form></div>
-    </aside>
+    @include('admin.customers.partials.sidebar')
     <main class="dashboard-main">
         <header class="dashboard-top"><div><a class="breadcrumb" href="{{ route('dashboard') }}">Admin /</a> Kelola nasabah</div><div class="top-user"><span class="live-dot"></span> Panel admin <div class="user-avatar small-avatar admin-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div></div></header>
         <div class="dashboard-content">
@@ -55,7 +47,7 @@
                             </tr>
                         @endforeach
                     </tbody></table></div>
-                    <div class="pagination-wrap">{{ $customers->links() }}</div>
+                    @include('partials.pagination', ['paginator' => $customers])
                 @endif
             </section>
         </div>

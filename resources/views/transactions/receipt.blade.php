@@ -9,7 +9,7 @@
     <article class="receipt-card">
         <header class="receipt-header">
             <x-brand-mark />
-            <div><h1>SampahKita</h1><p>Bank Sampah Kampung Darkan Barat</p></div>
+            <div><h1>SampahKita</h1><p>Bank Sampah Kampung Darakan Barat</p></div>
             <span class="receipt-status status-badge status-{{ $transaction->status }}">{{ ['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'][$transaction->status] ?? $transaction->status }}</span>
         </header>
         <div class="receipt-title"><span class="eyebrow">BUKTI TRANSAKSI</span><h2>Bukti setoran sampah</h2><p>No. setoran {{ $transaction->deposit_group_id ?: '#'.$transaction->id }}</p></div>

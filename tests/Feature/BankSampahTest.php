@@ -1046,4 +1046,256 @@ class BankSampahTest extends TestCase
             $this->get(route('dashboard'))->assertRedirect(route('login'));
         }
     }
+
+    public function test_rejected_customer_session_is_ended_on_the_next_request(): void
+    {
+        $customer = User::factory()->create([
+            'role' => User::ROLE_USER,
+            'account_status' => User::ACCOUNT_APPROVED,
+        ]);
+
+        $this->actingAs($customer)->get(route('dashboard'))->assertOk();
+
+        $customer->update(['account_status' => User::ACCOUNT_REJECTED]);
+
+        $this->get(route('dashboard'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_xendit_webhook_rejects_invalid_token_and_processes_failed_payout_once(): void
+    {
+        config(['services.xendit.callback_token' => 'test-callback-token']);
+        $customer = User::factory()->create(['role' => User::ROLE_USER, 'balance' => 37500]);
+        $withdrawal = $customer->balanceWithdrawals()->create([
+            'amount' => 10000,
+            'fee' => 2500,
+            'beneficiary_name' => 'Nasabah Test',
+            'beneficiary_bank' => 'bca',
+            'beneficiary_account' => '1234567890',
+            'status' => BalanceWithdrawal::STATUS_QUEUED,
+            'idempotency_key' => 'webhook-idempotency-key',
+            'payout_reference' => 'xendit-webhook-ref',
+        ]);
+
+        $this->withHeader('x-callback-token', 'invalid')
+            ->postJson(route('webhooks.xendit'), [
+                'id' => 'xendit-webhook-ref',
+                'status' => 'FAILED',
+            ])
+            ->assertUnauthorized();
+
+        $payload = [
+            'id' => 'xendit-webhook-ref',
+            'reference_id' => 'webhook-idempotency-key',
+            'status' => 'FAILED',
+        ];
+
+        $this->withHeader('x-callback-token', 'test-callback-token')
+            ->postJson(route('webhooks.xendit'), $payload)
+            ->assertOk();
+
+        $this->withHeader('x-callback-token', 'test-callback-token')
+            ->postJson(route('webhooks.xendit'), $payload)
+            ->assertOk();
+
+        $this->assertSame(BalanceWithdrawal::STATUS_FAILED, $withdrawal->fresh()->status);
+        $this->assertSame('50000.00', (string) $customer->fresh()->balance);
+        $this->assertSame(1, BalanceEntry::where('reference_type', 'BalanceWithdrawal')
+            ->where('reference_id', $withdrawal->id)
+            ->where('entry_type', BalanceEntry::TYPE_REFUND)
+            ->count());
+    }
+
+    public function test_customer_can_create_and_cancel_deposit_schedule(): void
+    {
+        $customer = User::factory()->create(['role' => User::ROLE_USER]);
+
+        $this->actingAs($customer)
+            ->post(route('deposit-schedules.store'), [
+                'scheduled_date' => now()->addDay()->toDateString(),
+                'scheduled_time' => '09:30',
+                'notes' => 'Bawa botol dan kardus',
+            ])
+            ->assertRedirect();
+
+        $schedule = \App\Models\DepositSchedule::firstOrFail();
+        $this->assertSame('09:30', $schedule->scheduled_time);
+
+        $this->patch(route('deposit-schedules.cancel', $schedule))
+            ->assertRedirect();
+        $this->assertSame('cancelled', $schedule->fresh()->status);
+    }
+
+    public function test_withdrawal_pin_must_match_when_configured(): void
+    {
+        config([
+            'bank-sampah.withdrawal.minimum' => 10000,
+            'bank-sampah.withdrawal.fee' => 2500,
+        ]);
+        $customer = User::factory()->create([
+            'role' => User::ROLE_USER,
+            'balance' => 50000,
+            'withdrawal_pin' => Hash::make('123456'),
+        ]);
+
+        $payload = [
+            'amount' => 10000,
+            'beneficiary_name' => 'Nasabah Test',
+            'beneficiary_bank' => 'bca',
+            'beneficiary_account' => '1234567890',
+            'withdrawal_pin' => '654321',
+        ];
+
+        $this->actingAs($customer)
+            ->post(route('withdrawals.store'), $payload)
+            ->assertSessionHasErrors('withdrawal_pin');
+
+        $this->assertDatabaseCount('balance_withdrawals', 0);
+    }
+
+    public function test_withdrawal_pin_settings_are_only_available_to_customers(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs($admin)
+            ->get(route('account.security'))
+            ->assertOk()
+            ->assertSee('Kembali ke dashboard')
+            ->assertSee('Kategori sampah')
+            ->assertSee('Penjualan stok')
+            ->assertDontSee('PIN penarikan');
+
+        $this->patch(route('account.pin.update'), [
+            'withdrawal_pin' => '123456',
+            'withdrawal_pin_confirmation' => '123456',
+        ])->assertForbidden();
+
+        $customer = User::factory()->create(['role' => User::ROLE_USER]);
+        $this->actingAs($customer)
+            ->get(route('account.security'))
+            ->assertOk()
+            ->assertSee('PIN penarikan')
+            ->assertSee('Setor sampah')
+            ->assertSee('Jadwal setoran');
+    }
+
+    public function test_customer_balance_history_is_paginated(): void
+    {
+        $customer = User::factory()->create(['role' => User::ROLE_USER]);
+
+        foreach (range(1, 11) as $number) {
+            $timestamp = now()->subMinutes($number);
+            $entry = $customer->balanceEntries()->create([
+                'entry_type' => BalanceEntry::TYPE_DEPOSIT,
+                'amount' => 100,
+                'balance_after' => 100,
+                'description' => 'Riwayat tes '.$number,
+            ]);
+            $entry->forceFill(['created_at' => $timestamp, 'updated_at' => $timestamp])->save();
+        }
+
+        $this->actingAs($customer)
+            ->get(route('balance.entries.index'))
+            ->assertOk()
+            ->assertSee('page=2')
+            ->assertSee('<td>Riwayat tes 1</td>', false)
+            ->assertDontSee('<td>Riwayat tes 11</td>', false);
+
+        $this->get(route('balance.entries.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('<td>Riwayat tes 11</td>', false)
+            ->assertDontSee('<td>Riwayat tes 1</td>', false);
+    }
+
+    public function test_dashboard_history_sections_are_paginated_for_admin_and_customer(): void
+    {
+        $customer = User::factory()->create(['role' => User::ROLE_USER]);
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $category = WasteCategory::create([
+            'name' => 'Plastik pagination',
+            'price_per_kg' => 1000,
+            'is_active' => true,
+        ]);
+
+        foreach (range(1, 11) as $number) {
+            $timestamp = now()->subMinutes($number);
+            $transaction = $customer->wasteTransactions()->create([
+                'waste_category_id' => $category->id,
+                'deposit_group_id' => (string) \Illuminate\Support\Str::uuid(),
+                'weight_kg' => 1,
+                'price_per_kg' => 1000,
+            ]);
+            $transaction->forceFill(['created_at' => $timestamp, 'updated_at' => $timestamp])->save();
+        }
+
+        foreach (range(1, 7) as $number) {
+            $timestamp = now()->subMinutes($number);
+            $withdrawal = $customer->balanceWithdrawals()->create([
+                'amount' => 10000,
+                'fee' => 0,
+                'beneficiary_name' => $customer->name,
+                'beneficiary_bank' => 'bca',
+                'beneficiary_account' => '1234567890',
+                'status' => BalanceWithdrawal::STATUS_PENDING,
+                'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
+            ]);
+            $withdrawal->forceFill(['created_at' => $timestamp, 'updated_at' => $timestamp])->save();
+        }
+
+        $customerFirstPage = $this->actingAs($customer)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('deposits_page=2')
+            ->assertSee('withdrawals_page=2');
+        $this->assertCount(5, $customerFirstPage->viewData('depositGroups'));
+        $this->assertCount(5, $customerFirstPage->viewData('withdrawals'));
+
+        $customerSecondPage = $this->get(route('dashboard', [
+            'deposits_page' => 3,
+            'withdrawals_page' => 2,
+        ]))->assertOk();
+        $this->assertCount(1, $customerSecondPage->viewData('depositGroups'));
+        $this->assertCount(2, $customerSecondPage->viewData('withdrawals'));
+
+        $adminFirstPage = $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('transactions_page=2')
+            ->assertSee('withdrawals_page=2');
+        $this->assertCount(10, $adminFirstPage->viewData('transactions'));
+        $this->assertCount(6, $adminFirstPage->viewData('withdrawals'));
+
+        $adminSecondPage = $this->get(route('dashboard', [
+            'transactions_page' => 2,
+            'withdrawals_page' => 2,
+        ]))->assertOk();
+        $this->assertCount(1, $adminSecondPage->viewData('transactions'));
+        $this->assertCount(1, $adminSecondPage->viewData('withdrawals'));
+    }
+
+    public function test_admin_actions_create_audit_logs(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $customer = User::factory()->create([
+            'role' => User::ROLE_USER,
+            'account_status' => User::ACCOUNT_PENDING,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.customers.update', [$customer, User::ACCOUNT_APPROVED]))
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('audit_logs', [
+            'actor_id' => $admin->id,
+            'action' => 'account.status_changed',
+            'entity_type' => 'User',
+            'entity_id' => $customer->id,
+        ]);
+
+        $this->get(route('admin.audit.index'))
+            ->assertOk()
+            ->assertSee('account.status_changed');
+    }
 }

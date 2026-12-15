@@ -3,8 +3,6 @@
 @section('title', 'Masuk')
 
 @section('body')
-<link rel="stylesheet" href="{{ asset('css/welcome.css') }}">
-<link rel="stylesheet" href="{{ asset('css/auth.css') }}">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
@@ -28,8 +26,16 @@
     <main class="gf-auth-shell">
         <a class="gf-brand" href="{{ route('home') }}">
             <x-brand-mark class="gf-brand-mark" />
-            <span class="gf-brand-text">Sampah<b>Kita</b><small>Bank Sampah Darkan Barat</small></span>
+            <span class="gf-brand-text">Sampah<b>Kita</b><small>Bank Sampah Darakan Barat</small></span>
         </a>
+
+        <figure class="gf-auth-scene">
+            <img src="{{ asset('images/WhatsApp Image 2026-12-14 at 08.23.17.jpeg') }}" alt="Warga memilah botol plastik dan kardus di lokasi bank sampah" width="1204" height="1600" fetchpriority="high" decoding="async">
+            <figcaption>
+                <span>Bank Sampah Darakan Barat</span>
+                <strong>Pilah dari rumah, tabung untuk masa depan.</strong>
+            </figcaption>
+        </figure>
 
         <section class="gf-auth-card">
             <div class="gf-auth-chips" aria-hidden="true">
@@ -48,6 +54,11 @@
 
             <form method="POST" action="{{ route('login.store') }}" class="gf-form">
                 @csrf
+
+                @if (config('services.captcha.turnstile_site_key'))
+                    <div class="cf-turnstile" data-sitekey="{{ config('services.captcha.turnstile_site_key') }}"></div>
+                    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                @endif
 
                 <div class="gf-field">
                     <label for="email">Email</label>
@@ -72,6 +83,7 @@
                     <span class="gf-checkbox"><svg class="gf-ico"><use href="#i-check"/></svg></span>
                     Ingat saya
                 </label>
+                <p class="gf-auth-switch"><a href="{{ route('password.request') }}">Lupa kata sandi?</a></p>
 
                 <button class="gf-btn gf-btn-orange gf-btn-lg gf-btn-full" type="submit">Masuk <svg class="gf-ico"><use href="#i-arrow"/></svg></button>
             </form>

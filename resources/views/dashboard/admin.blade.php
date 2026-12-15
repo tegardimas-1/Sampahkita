@@ -4,65 +4,7 @@
 
 @section('body')
 <div class="app-shell admin-dashboard dashboard-large">
-    <aside class="sidebar">
-        <a class="brand" href="{{ route('dashboard') }}">
-            <x-brand-mark />
-            <span>Sampah<span class="brand-light">Kita</span></span>
-        </a>
-
-        <div class="sidebar-label">MENU ADMIN</div>
-
-        <a class="side-link active" href="{{ route('dashboard') }}">
-            <span>▦</span> Ringkasan
-        </a>
-
-        <a class="side-link" href="{{ route('admin.customers.index') }}">
-            <span>♙</span> Kelola nasabah
-            @if ($pendingUserCount > 0)
-                <span class="nav-count">{{ $pendingUserCount }}</span>
-            @endif
-        </a>
-
-        <a class="side-link" href="#setoran">
-            <span>⇄</span> Kelola setoran
-        </a>
-
-        <a class="side-link" href="{{ route('admin.deposit-reports.index') }}">
-            <span>▤</span> Laporan setoran
-        </a>
-
-        <a class="side-link" href="{{ route('admin.withdrawals.index') }}">
-            <span>↗</span> Kelola penarikan
-            @if ($pendingWithdrawalCount > 0)
-                <span class="nav-count">{{ $pendingWithdrawalCount }}</span>
-            @endif
-        </a>
-
-        <div class="sidebar-note">
-            <span>⌂</span>
-            <strong>Panel pengelola</strong>
-            <small>Periksa setoran dan permintaan nasabah.</small>
-        </div>
-
-        <div class="sidebar-user">
-            <div class="user-avatar admin-avatar">
-                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-            </div>
-
-            <div class="user-meta">
-                <strong>{{ auth()->user()->name }}</strong>
-                <small>Admin</small>
-            </div>
-
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button class="logout-icon logout-button" type="submit">
-                    <span aria-hidden="true">⇥</span>
-                    <span class="logout-label">Keluar</span>
-                </button>
-            </form>
-        </div>
-    </aside>
+    @include('admin.customers.partials.sidebar')
 
     <main class="dashboard-main">
         <header class="dashboard-top">
@@ -119,7 +61,7 @@
             @endif
 
             <section class="stats-grid">
-                <article class="stat-card">
+                <article class="stat-card admin-stat-members">
                     <div class="stat-top">
                         <span>Total nasabah</span>
                         <span class="stat-icon mint-icon">♙</span>
@@ -131,7 +73,7 @@
                     </small>
                 </article>
 
-                <article class="stat-card">
+                <article class="stat-card admin-stat-pending">
                     <div class="stat-top">
                         <span>Setoran menunggu</span>
                         <span class="stat-icon amber-icon">◷</span>
@@ -140,7 +82,7 @@
                     <small>Perlu diperiksa</small>
                 </article>
 
-                <article class="stat-card">
+                <article class="stat-card admin-stat-weight">
                     <div class="stat-top">
                         <span>Sampah terkumpul</span>
                         <span class="stat-icon green-icon">♻</span>
@@ -152,7 +94,7 @@
                     <small>Total setoran yang sudah disetujui</small>
                 </article>
 
-                <article class="stat-card">
+                <article class="stat-card admin-stat-balance">
                     <div class="stat-top">
                         <span>Total saldo nasabah</span>
                         <span class="stat-icon blue-icon">◈</span>
@@ -162,10 +104,11 @@
                 </article>
             </section>
 
+            <div class="admin-insights-grid">
             <section class="content-card dashboard-chart-card">
                 <div class="card-heading">
                     <div>
-                        <h2>Berat setoran per bulan</h2>
+                        <h2>Grafik berat setoran per bulan</h2>
                         <p>Total berat setoran yang disetujui selama enam bulan terakhir.</p>
                     </div>
                     <span class="chart-unit">Kilogram</span>
@@ -178,7 +121,7 @@
                         @php($barHeight = $maxMonthlyWeight > 0 ? ($month['weight'] / $maxMonthlyWeight) * 100 : 0)
 
                         <div
-                            class="monthly-chart-column"
+                            @class(['monthly-chart-column', 'is-zero' => (float) $month['weight'] <= 0])
                             role="listitem"
                             title="{{ $month['label'] }}: {{ number_format($month['weight'], 2, ',', '.') }} kg"
                         >
@@ -196,10 +139,10 @@
                 </div>
             </section>
 
-            <section class="content-card withdrawal-history">
+            <section class="content-card withdrawal-history admin-waste-breakdown" id="riwayat-penarikan">
                 <div class="card-heading">
                     <div>
-                        <h2>Berat per jenis sampah</h2>
+                        <h2>Total berat per jenis sampah</h2>
                         <p>Dihitung dari setoran yang sudah disetujui.</p>
                     </div>
                 </div>
@@ -211,74 +154,60 @@
                         <p>Ringkasan berat akan muncul setelah setoran disetujui.</p>
                     </div>
                 @else
-                    <section class="stats-grid customer-stats dashboard-summary-grid waste-category-grid">
+                    @php($maxWasteWeight = max(0, (float) $wasteTotals->max('approved_weight')))
+                    <div class="waste-total-list">
                         @foreach ($wasteTotals as $wasteTotal)
-                            <article class="stat-card">
-                                <div class="stat-top">
-                                    <span>{{ $wasteTotal->name }}</span>
-                                    <span class="stat-icon green-icon">♻</span>
+                            @php($approvedWeight = (float) ($wasteTotal->approved_weight ?? 0))
+                            @php($weightPercent = $maxWasteWeight > 0 ? ($approvedWeight / $maxWasteWeight) * 100 : 0)
+                            <article class="waste-total-row">
+                                <span class="waste-total-name">{{ $wasteTotal->name }}</span>
+                                <div class="waste-total-track" aria-hidden="true">
+                                    <span style="width: {{ $weightPercent }}%"></span>
                                 </div>
-
-                                <strong>
-                                    {{ number_format((float) ($wasteTotal->approved_weight ?? 0), 2, ',', '.') }}
-                                    <em>{{ $wasteTotal->unit }}</em>
-                                </strong>
-
-                                <small>Total setoran yang disetujui</small>
+                                <strong>{{ number_format($approvedWeight, 2, ',', '.') }} <em>{{ $wasteTotal->unit }}</em></strong>
                             </article>
                         @endforeach
-                    </section>
+                    </div>
                 @endif
             </section>
+            </div>
 
-            <section class="content-card withdrawal-history">
+            <section class="content-card withdrawal-history admin-rt-balances">
                 <div class="card-heading">
                     <div>
-                        <h2>Saldo per RT</h2>
+                        <h2>Total saldo per RT</h2>
                         <p>Saldo nasabah berdasarkan RT tempat tinggal.</p>
                     </div>
                 </div>
 
-                <section class="stats-grid customer-stats dashboard-summary-grid rt-balance-grid">
+                <div class="rt-balance-list">
                     @foreach ($rts as $rt)
                         @php($rtSummary = $rtSavings->get($rt))
 
-                        <article class="stat-card">
-                            <div class="stat-top">
-                                <span>{{ $rt }}</span>
-                                <span class="stat-icon blue-icon">◈</span>
+                        <article class="rt-balance-row">
+                            <div>
+                                <strong>{{ $rt }}</strong>
+                                <small>{{ number_format((int) ($rtSummary?->member_count ?? 0)) }} nasabah</small>
                             </div>
-
-                            <strong>
-                                Rp {{ number_format((float) ($rtSummary?->total_balance ?? 0), 0, ',', '.') }}
-                            </strong>
-
-                            <small>
-                                {{ number_format((int) ($rtSummary?->member_count ?? 0)) }} nasabah
-                            </small>
+                            <strong>Rp {{ number_format((float) ($rtSummary?->total_balance ?? 0), 0, ',', '.') }}</strong>
                         </article>
                     @endforeach
 
                     @php($unassignedSummary = $rtSavings->get('Belum ditentukan'))
 
                     @if ($unassignedSummary)
-                        <article class="stat-card">
-                            <div class="stat-top">
-                                <span>RT belum ditentukan</span>
-                                <span class="stat-icon amber-icon">◷</span>
+                        <article class="rt-balance-row is-unassigned">
+                            <div>
+                                <strong>RT belum ditentukan</strong>
+                                <small>{{ number_format((int) $unassignedSummary->member_count) }} nasabah</small>
                             </div>
-
-                            <strong>
-                                Rp {{ number_format((float) $unassignedSummary->total_balance, 0, ',', '.') }}
-                            </strong>
-
-                            <small>
-                                {{ number_format((int) $unassignedSummary->member_count) }} nasabah ·
+                            <div class="rt-balance-unassigned-value">
+                                <strong>Rp {{ number_format((float) $unassignedSummary->total_balance, 0, ',', '.') }}</strong>
                                 <a class="text-link" href="{{ route('admin.customers.index') }}">Lengkapi data →</a>
-                            </small>
+                            </div>
                         </article>
                     @endif
-                </section>
+                </div>
             </section>
 
             <section class="content-card withdrawal-history">
@@ -355,6 +284,7 @@
                             </tbody>
                         </table>
                     </div>
+                    @include('partials.pagination', ['paginator' => $withdrawals])
                 @endif
             </section>
 
@@ -476,6 +406,7 @@
                             </tbody>
                         </table>
                     </div>
+                    @include('partials.pagination', ['paginator' => $transactions])
                 @endif
             </section>
         </div>

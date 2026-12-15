@@ -13,6 +13,8 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Notifications\WasteTransactionStatusChanged;
+use App\Services\AuditLogService;
 
 class WasteTransactionController extends Controller
 {
@@ -132,6 +134,7 @@ class WasteTransactionController extends Controller
         WasteTransaction $transaction,
         string $status,
         BalanceLedgerService $ledger,
+        AuditLogService $audit,
     ): RedirectResponse
     {
         DB::transaction(function () use ($request, $transaction, $status, $ledger): void {
@@ -168,6 +171,17 @@ class WasteTransactionController extends Controller
                 );
             }
         });
+
+        $updatedTransaction = $transaction->fresh();
+        $updatedTransaction->user->notify(new WasteTransactionStatusChanged($updatedTransaction));
+        $audit->record(
+            'deposit.status_changed',
+            $updatedTransaction,
+            ['status' => 'pending'],
+            ['status' => $status],
+            $request->user(),
+            $request,
+        );
 
         return redirect()->route('dashboard')->with(
             'status',

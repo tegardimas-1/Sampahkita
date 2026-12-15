@@ -5,15 +5,7 @@
     @if ($isAdminView)
         @include('admin.customers.partials.sidebar')
     @else
-        <aside class="sidebar">
-            <a class="brand" href="{{ route('dashboard') }}"><x-brand-mark /><span>Sampah<span class="brand-light">Kita</span></span></a>
-            <div class="sidebar-label">MENU NASABAH</div>
-            <a class="side-link" href="{{ route('dashboard') }}"><span>▦</span> Ringkasan</a>
-            <a class="side-link" href="{{ route('transactions.create') }}"><span>＋</span> Setor sampah</a>
-            <a class="side-link active" href="{{ route('balance.entries.index') }}"><span>◈</span> Riwayat saldo</a>
-            <a class="side-link" href="{{ route('withdrawals.index') }}"><span>↗</span> Tarik saldo</a>
-            <div class="sidebar-user"><div class="user-avatar">{{ strtoupper(substr($customer->name, 0, 1)) }}</div><div class="user-meta"><strong>{{ $customer->name }}</strong><small>Nasabah</small></div><form method="POST" action="{{ route('logout') }}">@csrf<button class="logout-icon logout-button" type="submit"><span aria-hidden="true">⇥</span><span class="logout-label">Keluar</span></button></form></div>
-        </aside>
+        @include('partials.customer-sidebar')
     @endif
     <main class="dashboard-main">
         <header class="dashboard-top"><div><a class="breadcrumb" href="{{ route('dashboard') }}">{{ $isAdminView ? 'Admin' : 'Dashboard' }} /</a> Riwayat saldo</div><div class="top-user">{{ $customer->name }}</div></header>
@@ -36,7 +28,7 @@
                             </tr>
                         @endforeach
                     </tbody></table></div>
-                    <div class="pagination-wrap">{{ $entries->links() }}</div>
+                    @include('partials.pagination', ['paginator' => $entries])
                 @endif
             </section>
             <p class="form-help">Riwayat ini mulai mencatat perubahan saldo sejak fitur buku besar diaktifkan.</p>

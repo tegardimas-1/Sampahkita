@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Illuminate\Validation\Rule;
+use App\Notifications\AccountStatusChanged;
+use App\Services\AuditLogService;
 
 class CustomerManagementController extends Controller
 {
@@ -112,7 +114,7 @@ class CustomerManagementController extends Controller
         return redirect()->route('admin.customers.index')->with('status', 'Akun nasabah berhasil dihapus.');
     }
 
-    public function updateStatus(User $user, string $status): RedirectResponse
+    public function updateStatus(Request $request, User $user, string $status, AuditLogService $audit): RedirectResponse
     {
         DB::transaction(function () use ($user, $status): void {
             $customer = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
@@ -122,6 +124,20 @@ class CustomerManagementController extends Controller
 
             $customer->update(['account_status' => $status]);
         });
+
+            $customer = $user->fresh();
+            $customer->notify(new AccountStatusChanged($status));
+            if ($status === User::ACCOUNT_APPROVED && ! $customer->hasVerifiedEmail()) {
+                $customer->sendEmailVerificationNotification();
+            }
+            $audit->record(
+                'account.status_changed',
+                $customer,
+                ['account_status' => User::ACCOUNT_PENDING],
+                ['account_status' => $status],
+                $request->user(),
+                $request,
+            );
 
         $message = $status === User::ACCOUNT_APPROVED
             ? 'Akun nasabah disetujui. Nasabah sekarang dapat login.'

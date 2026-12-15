@@ -2,16 +2,7 @@
 @section('title', 'Dashboard nasabah')
 @section('body')
 <div class="app-shell customer-dashboard dashboard-large">
-    <aside class="sidebar">
-        <a class="brand" href="{{ route('dashboard') }}"><x-brand-mark /><span>Sampah<span class="brand-light">Kita</span></span></a>
-        <div class="sidebar-label">MENU UTAMA</div>
-        <a class="side-link active" href="{{ route('dashboard') }}"><span>▦</span> Ringkasan</a>
-        <a class="side-link" href="{{ route('transactions.create') }}"><span>＋</span> Setor sampah</a>
-        <a class="side-link" href="{{ route('balance.entries.index') }}"><span>◈</span> Riwayat saldo</a>
-        <a class="side-link" href="{{ route('withdrawals.index') }}"><span>↗</span> Tarik saldo</a>
-        <div class="sidebar-note"><span>♻</span><strong>Setiap langkahmu berarti.</strong><small>Terima kasih sudah ikut menjaga bumi.</small></div>
-        <div class="sidebar-user"><div class="user-avatar">{{ strtoupper(substr($user->name, 0, 1)) }}</div><div class="user-meta"><strong>{{ $user->name }}</strong><small>Nasabah</small></div><form method="POST" action="{{ route('logout') }}">@csrf<button class="logout-icon logout-button" type="submit"><span aria-hidden="true">⇥</span><span class="logout-label">Keluar</span></button></form></div>
-    </aside>
+    @include('partials.customer-sidebar')
     <main class="dashboard-main">
         <header class="dashboard-top"><div><span class="breadcrumb">Dashboard /</span> Ringkasan</div><div class="top-user"><span class="live-dot"></span> Akun nasabah <div class="user-avatar small-avatar">{{ strtoupper(substr($user->name, 0, 1)) }}</div></div></header>
         <div class="dashboard-content">
@@ -19,10 +10,10 @@
             <div class="welcome-row"><div><span class="eyebrow">RINGKASAN AKUN</span><h1>Halo, {{ explode(' ', $user->name)[0] }} <span>✳</span></h1><p>Siap membuat dampak baik hari ini?</p></div><div class="action-group"><a class="button button-outline" href="{{ route('withdrawals.index') }}">↗ Tarik saldo</a><a class="button button-green" href="{{ route('transactions.create') }}">＋ Ajukan setoran</a></div></div>
             <section class="stats-grid">
                 <article class="stat-card balance-card"><div class="stat-top"><span>Saldo tabungan</span><span class="stat-icon mint-icon">◈</span></div><strong>Rp {{ number_format((float) $user->balance, 0, ',', '.') }}</strong><small>Nilai dari setoran terverifikasi</small></article>
-                <article class="stat-card"><div class="stat-top"><span>Total sampah tersetor</span><span class="stat-icon green-icon">♻</span></div><strong>{{ number_format((float) $totalWeight, 1, ',', '.') }} <em>kg</em></strong><small>Akumulasi setoran disetujui</small></article>
-                <article class="stat-card"><div class="stat-top"><span>Menunggu verifikasi</span><span class="stat-icon amber-icon">◷</span></div><strong>{{ $pendingCount }} <em>pengajuan</em></strong><small>Admin akan segera meninjau</small></article>
+                <article class="stat-card customer-weight-card"><div class="stat-top"><span>Total sampah tersetor</span><span class="stat-icon green-icon">♻</span></div><strong>{{ number_format((float) $totalWeight, 1, ',', '.') }} <em>kg</em></strong><small>Akumulasi setoran disetujui</small></article>
+                <article class="stat-card customer-pending-card"><div class="stat-top"><span>Menunggu verifikasi</span><span class="stat-icon amber-icon">◷</span></div><strong>{{ $pendingCount }} <em>pengajuan</em></strong><small>Admin akan segera meninjau</small></article>
             </section>
-            <section class="content-card withdrawal-history">
+            <section class="content-card customer-withdrawal-history withdrawal-history" id="riwayat-penarikan">
                 <div class="card-heading"><div><h2>Riwayat penarikan</h2><p>Penarikan diproses setelah ditinjau admin.</p></div><a class="text-link" href="{{ route('withdrawals.index') }}">Ajukan penarikan <span>→</span></a></div>
                 @if ($withdrawals->isEmpty())
                     <div class="empty-state"><div>↗</div><strong>Belum ada riwayat penarikan</strong><p>Saldo dapat ditarik ke rekening bank setelah memenuhi minimum.</p></div>
@@ -32,9 +23,10 @@
                             <tr><td>{{ $withdrawal->created_at->format('d M Y') }}</td><td>{{ strtoupper($withdrawal->beneficiary_bank) }} · {{ $withdrawal->beneficiary_account }}</td><td>Rp {{ number_format($withdrawal->amount, 0, ',', '.') }}</td><td>Rp {{ number_format($withdrawal->fee, 0, ',', '.') }}</td><td><span class="status-badge status-{{ $withdrawal->status }}">{{ ['pending' => 'Menunggu admin', 'processing' => 'Mengirim', 'queued' => 'Antrean Xendit', 'processed' => 'Diproses bank', 'completed' => 'Selesai', 'failed' => 'Gagal · saldo kembali', 'rejected' => 'Ditolak · saldo kembali'][$withdrawal->status] ?? $withdrawal->status }}</span></td></tr>
                         @endforeach
                     </tbody></table></div>
+                    @include('partials.pagination', ['paginator' => $withdrawals])
                 @endif
             </section>
-            <section class="content-card">
+            <section class="content-card customer-deposit-history" id="riwayat-setoran">
                 <div class="card-heading"><div><h2>Riwayat setoran</h2><p>Pantau status pengajuan sampahmu.</p></div><a class="text-link" href="{{ route('transactions.create') }}">Setor sampah <span>→</span></a></div>
                 @if ($depositGroups->isEmpty())
                     <div class="empty-state"><div>♧</div><strong>Belum ada riwayat setoran</strong><p>Mulai dari setoran pertamamu hari ini.</p><a class="button button-outline" href="{{ route('transactions.create') }}">Buat pengajuan</a></div>
@@ -53,6 +45,7 @@
                             </tr>
                         @endforeach
                     </tbody></table></div>
+                    @include('partials.pagination', ['paginator' => $depositGroups])
                 @endif
             </section>
             <p class="dashboard-footnote">♻ Sampah terpilah hari ini, lingkungan lebih baik esok hari.</p>

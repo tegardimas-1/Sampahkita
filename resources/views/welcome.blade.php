@@ -1,9 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Bank Sampah Kampung Darkan Barat')
+@section('title', 'Bank Sampah Kampung Darakan Barat')
 
 @section('body')
-<link rel="stylesheet" href="{{ asset('css/welcome.css') }}">
 
 {{-- Sprite ikon (dipakai ulang lewat <use>) --}}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -29,7 +28,7 @@
     <header class="gf-nav">
         <a class="gf-brand" href="{{ route('home') }}">
             <x-brand-mark class="gf-brand-mark" />
-            <span class="gf-brand-text">Sampah<b>Kita</b><small>Bank Sampah Darkan Barat</small></span>
+            <span class="gf-brand-text">Sampah<b>Kita</b><small>Bank Sampah Darakan Barat</small></span>
         </a>
         <nav class="gf-links" aria-label="Navigasi utama">
             <a class="is-current" href="{{ route('home') }}">Beranda</a>
@@ -40,7 +39,7 @@
         </nav>
         <div class="gf-nav-actions">
             <a class="gf-btn gf-btn-ghost" href="{{ route('login') }}">Masuk</a>
-            <a class="gf-btn gf-btn-lime" href="{{ route('register') }}">Gabung sekarang <svg class="gf-ico"><use href="#i-arrow"/></svg></a>
+            <a class="gf-btn gf-btn-lime" href="{{ route('register') }}"><span class="gf-join-full">Gabung sekarang</span><span class="gf-join-short">Daftar</span> <svg class="gf-ico"><use href="#i-arrow"/></svg></a>
         </div>
     </header>
 
@@ -48,7 +47,7 @@
         {{-- ============ HERO ============ --}}
         <section class="gf-hero">
             <div class="gf-hero-copy" data-reveal>
-                <span class="gf-pill"><span class="gf-dot"></span> Bank Sampah Kampung Darkan Barat</span>
+                <span class="gf-pill"><span class="gf-dot"></span> Bank Sampah Kampung Darakan Barat</span>
                 <h1>Pilah hari ini,<br><em>bernilai</em> untuk esok.</h1>
                 <p class="gf-lead">Setorkan sampah terpilah, pantau tabunganmu, dan ikut menjaga lingkungan kampung tetap bersih.</p>
                 <div class="gf-hero-actions">
@@ -63,16 +62,56 @@
                 <p class="gf-scope">Untuk warga RT 31, RT 57, dan RT 35</p>
             </div>
 
-            <figure class="gf-scene" data-reveal>
-                <img
-                    class="gf-scene-photo"
-                    src="{{ asset('images/waste-sorting-woman.jpg') }}"
-                    alt="Seorang perempuan mengumpulkan sampah yang dapat didaur ulang"
-                    fetchpriority="high"
-                >
+            @php
+                $documentationSlides = [
+                    ['file' => 'WhatsApp Image 2026-12-14 at 08.23.17.jpeg', 'alt' => 'Warga memilah botol plastik dan kardus di lokasi bank sampah.'],
+                    ['file' => 'WhatsApp Image 2026-12-14 at 08.23.18.jpeg', 'alt' => 'Warga mengumpulkan botol plastik untuk ditimbang.'],
+                    ['file' => 'WhatsApp Image 2026-12-14 at 08.23.18 (1).jpeg', 'alt' => 'Petugas mengangkut karung berisi sampah anorganik.'],
+                    ['file' => 'WhatsApp Image 2026-12-14 at 08.23.18 (2).jpeg', 'alt' => 'Warga menimbang tumpukan kardus hasil pilahan.'],
+                    ['file' => 'WhatsApp Image 2026-12-14 at 08.23.18 (3).jpeg', 'alt' => 'Warga bergotong royong menyiapkan barang untuk didaur ulang.'],
+                    ['file' => 'WhatsApp Image 2026-12-14 at 08.23.19.jpeg', 'alt' => 'Warga mengumpulkan sampah di titik bank sampah kampung.'],
+                    ['file' => 'WhatsApp Image 2026-12-14 at 08.23.19 (1).jpeg', 'alt' => 'Nasabah membawa kardus dan botol untuk ditimbang.'],
+                    ['file' => 'WhatsApp Image 2026-12-14 at 08.23.19 (2).jpeg', 'alt' => 'Warga memilah dan mengelompokkan barang bekas daur ulang.'],
+                    ['file' => 'WhatsApp Image 2026-12-14 at 08.23.19 (3).jpeg', 'alt' => 'Warga menyiapkan karung berisi sampah untuk disetor.'],
+                ];
+            @endphp
+            <figure class="gf-scene" data-reveal data-photo-carousel tabindex="0" role="group" aria-roledescription="carousel" aria-label="Dokumentasi Bank Sampah Kampung Darakan Barat">
+                <div class="gf-scene-slides" aria-live="off">
+                    @foreach ($documentationSlides as $slide)
+                        <img
+                            class="gf-scene-photo{{ $loop->first ? ' is-active' : '' }}"
+                            data-carousel-slide
+                            src="{{ asset('images/' . $slide['file']) }}"
+                            alt="{{ $slide['alt'] }}"
+                            aria-hidden="{{ $loop->first ? 'false' : 'true' }}"
+                            decoding="async"
+                            @if ($loop->first) fetchpriority="high" @endif
+                        >
+                    @endforeach
+                </div>
                 <figcaption class="gf-scene-caption">
-                    <strong>Pilah dan daur ulang bersama</strong>
-                    <small>Foto oleh <a href="https://commons.wikimedia.org/wiki/File:202410_%E6%AD%A3%E5%9C%A8%E6%95%B4%E7%90%86%E5%B7%B2%E7%B6%93%E6%94%B6%E9%9B%86%E5%A5%BD%E5%8F%AF%E5%9B%9E%E6%94%B6%E5%9E%83%E5%9C%BE%E7%9A%84%E4%B8%AD%E5%B9%B4%E5%A9%A6%E5%A5%B3.jpg" target="_blank" rel="noopener noreferrer">Junyu-K / Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></small>
+                    <strong>Bank Sampah Kampung Darakan Barat</strong>
+                    <small>Dokumentasi kegiatan pilah, timbang, dan setor sampah bersama warga.</small>
+                    <div class="gf-scene-controls" aria-label="Kontrol galeri foto">
+                        <button class="gf-scene-control gf-scene-control-previous" type="button" data-carousel-previous aria-label="Foto sebelumnya">
+                            <svg class="gf-ico" aria-hidden="true"><use href="#i-arrow"/></svg>
+                        </button>
+                        <div class="gf-scene-dots" aria-label="Pilih foto">
+                            @foreach ($documentationSlides as $slide)
+                                <button
+                                    class="gf-scene-dot"
+                                    type="button"
+                                    data-carousel-dot="{{ $loop->index }}"
+                                    aria-label="Tampilkan foto {{ $loop->iteration }}"
+                                    aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
+                                ></button>
+                            @endforeach
+                        </div>
+                        <span class="gf-scene-counter" data-carousel-counter>{{ sprintf('01 / %02d', count($documentationSlides)) }}</span>
+                        <button class="gf-scene-control" type="button" data-carousel-next aria-label="Foto berikutnya">
+                            <svg class="gf-ico" aria-hidden="true"><use href="#i-arrow"/></svg>
+                        </button>
+                    </div>
                 </figcaption>
             </figure>
         </section>
@@ -131,8 +170,8 @@
                 <article class="gf-card c-sky" data-reveal>
                     <span class="gf-card-no">04</span>
                     <figure class="gf-card-art">
-                        <img src="{{ asset('images/category-glass.jpg') }}" alt="Tempat pengumpulan botol kaca dan bahan daur ulang" loading="lazy" decoding="async">
-                        <figcaption class="gf-card-credit">Foto: <a href="https://commons.wikimedia.org/wiki/File:Recycling-Beh%C3%A4lter.jpg" target="_blank" rel="noopener noreferrer">Dafadllyn</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a></figcaption>
+                        <img src="{{ asset('images/kaca.jpg') }}" alt="Botol-botol kaca bekas yang siap dipilah untuk didaur ulang" loading="lazy" decoding="async">
+                        <figcaption class="gf-card-credit">Botol kaca siap dipilah untuk didaur ulang.</figcaption>
                     </figure>
                     <h3>Kaca &amp; lainnya</h3>
                     <p>Pilahan lain sesuai kategori aktif</p>
@@ -145,8 +184,8 @@
         <section class="gf-section" id="manfaat">
             <div class="gf-heading" data-reveal>
                 <div>
-                    <span class="gf-kicker">Kenapa SampahKita</span>
-                    <h2>Rapi untuk kamu, bersih untuk kampung.</h2>
+                    <span class="gf-kicker">Manfaatnya terasa di sekitar kita</span>
+                    <h2>Dari pilahan kecil, jadi kebaikan untuk kampung.</h2>
                 </div>
             </div>
 
@@ -154,26 +193,28 @@
                 <article class="gf-bento-main" data-reveal>
                     <div class="gf-bento-copy">
                         <span class="gf-bento-ico"><svg class="gf-ico"><use href="#i-wallet"/></svg></span>
-                        <h3>Tabungan transparan</h3>
-                        <p>Riwayat saldo tercatat dengan jelas, jadi kamu selalu tahu dari mana tabunganmu bertambah.</p>
+                        <span class="gf-bento-kicker">SETIAP SETORAN PUNYA CATATAN</span>
+                        <h3>Tabunganmu tercatat dengan jelas.</h3>
+                        <p>Setoran yang disetujui masuk ke riwayat, jadi kamu tahu kapan saldo bertambah.</p>
+                        <a class="gf-bento-link" href="#cara-kerja">Lihat cara kerjanya <svg class="gf-ico"><use href="#i-arrow"/></svg></a>
                     </div>
-                    <div class="gf-ledger" aria-label="Contoh tampilan riwayat setoran">
-                        <div class="gf-ledger-head">Riwayat setoran <small>Contoh tampilan</small></div>
-                        <div class="gf-ledger-row"><span class="dot t-mint"><svg class="gf-ico"><use href="#i-bottle"/></svg></span><span><strong>Plastik</strong><small>Botol dan kemasan</small></span><em>Terverifikasi</em></div>
-                        <div class="gf-ledger-row"><span class="dot t-sun"><svg class="gf-ico"><use href="#i-paper"/></svg></span><span><strong>Kertas</strong><small>Kardus dan koran</small></span><em>Terverifikasi</em></div>
-                        <div class="gf-ledger-row"><span class="dot t-peach"><svg class="gf-ico"><use href="#i-can"/></svg></span><span><strong>Logam</strong><small>Kaleng</small></span><em class="is-wait">Menunggu</em></div>
-                    </div>
+                    <figure class="gf-bento-photo">
+                        <img src="{{ asset('images/WhatsApp Image 2026-12-14 at 08.23.19 (2).jpeg') }}" alt="Warga memilah dan menimbang sampah anorganik di Kampung Darakan Barat" loading="lazy" decoding="async">
+                        <figcaption><span>KEGIATAN WARGA</span><strong>Darakan Barat, bergerak bersama</strong></figcaption>
+                    </figure>
                 </article>
 
                 <article class="gf-bento-card b-lime" data-reveal>
                     <span class="gf-bento-ico"><svg class="gf-ico"><use href="#i-recycle"/></svg></span>
-                    <h3>Kelola dengan bijak</h3>
-                    <p>Setiap jenis sampah dipilah dengan tepat.</p>
+                    <h3>Pilah sesuai jenisnya</h3>
+                    <p>Plastik, kertas, dan logam lebih mudah dikelola saat dipisah.</p>
+                    <div class="gf-bento-tags" aria-label="Jenis sampah"><span>Plastik</span><span>Kertas</span><span>Logam</span></div>
                 </article>
                 <article class="gf-bento-card b-peach" data-reveal>
                     <span class="gf-bento-ico"><svg class="gf-ico"><use href="#i-home"/></svg></span>
-                    <h3>Untuk kampung kita</h3>
-                    <p>Manfaat lingkungan dimulai bersama.</p>
+                    <h3>Kampung bergerak bersama</h3>
+                    <p>Warga ikut menjaga lingkungan lewat kebiasaan setor yang rutin.</p>
+                    <div class="gf-bento-tags" aria-label="Wilayah layanan"><span>RT 31</span><span>RT 57</span><span>RT 35</span></div>
                 </article>
             </div>
         </section>
@@ -182,29 +223,53 @@
         <section class="gf-section gf-how" id="cara-kerja">
             <div class="gf-heading gf-heading-center" data-reveal>
                 <div>
-                    <span class="gf-kicker">Mudah untuk dimulai</span>
-                    <h2>Tiga langkah sederhana.</h2>
-                    <p>Kebiasaan kecil yang membawa manfaat untuk lingkungan dan tabunganmu.</p>
+                    <span class="gf-kicker">Mulai dari rumah, lanjut ke bank sampah</span>
+                    <h2>Ikut menabung? Tiga langkah saja.</h2>
+                    <p>Pilah, ajukan setoran, lalu pantau saldo dari akunmu.</p>
                 </div>
             </div>
             <div class="gf-steps">
                 <article class="gf-step" data-reveal>
-                    <span class="gf-step-ico s-mint"><svg class="gf-ico"><use href="#i-leaf"/></svg></span>
-                    <span class="gf-step-no">Langkah 01</span>
-                    <h3>Pilah dari rumah</h3>
-                    <p>Pisahkan sampah berdasarkan kategori dan pastikan kondisinya bersih.</p>
+                    <figure class="gf-step-photo">
+                        <img src="{{ asset('images/WhatsApp Image 2026-12-14 at 08.23.17.jpeg') }}" alt="Warga memilah botol, kardus, dan barang bekas untuk bank sampah" loading="lazy" decoding="async">
+                        <figcaption>Kegiatan pilah sampah warga</figcaption>
+                    </figure>
+                    <div class="gf-step-content">
+                        <div class="gf-step-top">
+                            <span class="gf-step-no">Langkah 01</span>
+                            <span class="gf-step-ico s-mint"><svg class="gf-ico"><use href="#i-leaf"/></svg></span>
+                        </div>
+                        <h3>Pilah dari rumah</h3>
+                        <p>Pisahkan sampah berdasarkan jenisnya dan pastikan kondisinya bersih.</p>
+                    </div>
                 </article>
                 <article class="gf-step" data-reveal>
-                    <span class="gf-step-ico s-peach"><svg class="gf-ico"><use href="#i-plus"/></svg></span>
-                    <span class="gf-step-no">Langkah 02</span>
-                    <h3>Ajukan setoran</h3>
-                    <p>Pilih beberapa jenis sampah sekaligus dan masukkan perkiraan beratnya.</p>
+                    <figure class="gf-step-photo">
+                        <img src="{{ asset('images/WhatsApp Image 2026-12-14 at 08.23.18 (2).jpeg') }}" alt="Warga berkumpul membawa barang daur ulang di kegiatan bank sampah" loading="lazy" decoding="async">
+                        <figcaption>Setor bersama warga</figcaption>
+                    </figure>
+                    <div class="gf-step-content">
+                        <div class="gf-step-top">
+                            <span class="gf-step-no">Langkah 02</span>
+                            <span class="gf-step-ico s-peach"><svg class="gf-ico"><use href="#i-plus"/></svg></span>
+                        </div>
+                        <h3>Ajukan setoran</h3>
+                        <p>Pilih jenis sampah yang disetor dan masukkan perkiraan beratnya lewat akunmu.</p>
+                    </div>
                 </article>
                 <article class="gf-step" data-reveal>
-                    <span class="gf-step-ico s-sun"><svg class="gf-ico"><use href="#i-wallet"/></svg></span>
-                    <span class="gf-step-no">Langkah 03</span>
-                    <h3>Pantau tabungan</h3>
-                    <p>Setelah diverifikasi, saldo dan riwayat setoran tersedia di akunmu.</p>
+                    <figure class="gf-step-photo">
+                        <img src="{{ asset('images/WhatsApp Image 2026-12-14 at 08.23.19 (1).jpeg') }}" alt="Nasabah membawa kardus dan botol ke bank sampah" loading="lazy" decoding="async">
+                        <figcaption>Barang terpilah siap disetor</figcaption>
+                    </figure>
+                    <div class="gf-step-content">
+                        <div class="gf-step-top">
+                            <span class="gf-step-no">Langkah 03</span>
+                            <span class="gf-step-ico s-sun"><svg class="gf-ico"><use href="#i-wallet"/></svg></span>
+                        </div>
+                        <h3>Pantau tabungan</h3>
+                        <p>Setelah diverifikasi, saldo dan riwayat setoran tersedia di akunmu.</p>
+                    </div>
                 </article>
             </div>
         </section>
@@ -220,7 +285,7 @@
             <div class="gf-faq-list" data-reveal>
                 <details open>
                     <summary>Siapa yang bisa bergabung?</summary>
-                    <p>Layanan ini untuk warga RT 31, RT 57, dan RT 35 Kampung Darkan Barat. Daftar sebagai nasabah lalu masuk ke akunmu.</p>
+                    <p>Layanan ini untuk warga RT 31, RT 57, dan RT 35 Kampung Darakan Barat. Daftar sebagai nasabah lalu masuk ke akunmu.</p>
                 </details>
                 <details>
                     <summary>Sampah apa saja yang bisa disetor?</summary>
@@ -243,7 +308,7 @@
             <div>
                 <span class="gf-kicker gf-kicker-light">Mulai dari lingkungan kita</span>
                 <h2>Satu pilahan baik, banyak manfaatnya.</h2>
-                <p>Jadi bagian dari gerakan bersih Kampung Darkan Barat.</p>
+                <p>Jadi bagian dari gerakan bersih Kampung Darakan Barat.</p>
             </div>
             <a class="gf-btn gf-btn-lime gf-btn-lg" href="{{ route('register') }}">Daftar jadi nasabah <svg class="gf-ico"><use href="#i-arrow"/></svg></a>
         </section>
@@ -252,7 +317,7 @@
     <footer class="gf-footer">
         <a class="gf-brand" href="{{ route('home') }}">
             <x-brand-mark class="gf-brand-mark" />
-            <span class="gf-brand-text">Sampah<b>Kita</b><small>Bank Sampah Darkan Barat</small></span>
+            <span class="gf-brand-text">Sampah<b>Kita</b><small>Bank Sampah Darakan Barat</small></span>
         </a>
         <span>Pilah, setor, dan tumbuh bersama.</span>
         <span>© {{ date('Y') }} SampahKita</span>

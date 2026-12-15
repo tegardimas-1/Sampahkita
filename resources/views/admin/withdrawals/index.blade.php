@@ -47,7 +47,7 @@
                             </tr>
                         @endforeach
                     </tbody></table></div>
-                    <div class="pagination-wrap">{{ $withdrawals->links() }}</div>
+                    @include('partials.pagination', ['paginator' => $withdrawals])
                 @endif
             </section>
         </div>

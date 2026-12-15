@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Hash;
+use App\Services\AuditLogService;
 
 class WithdrawalController extends Controller
 {
@@ -25,7 +27,7 @@ class WithdrawalController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, AuditLogService $audit): RedirectResponse
     {
         $minimum = (int) config('bank-sampah.withdrawal.minimum');
         $configuredFee = config('bank-sampah.withdrawal.fee');
@@ -47,9 +49,20 @@ class WithdrawalController extends Controller
             'beneficiary_bank' => ['required', 'string', 'in:bca,bni,mandiri'],
             'beneficiary_account' => ['required', 'string', 'regex:/^[0-9]{6,40}$/'],
             'beneficiary_email' => ['nullable', 'email', 'max:255'],
+            'withdrawal_pin' => ['nullable', 'digits:6'],
         ]);
 
-        DB::transaction(function () use ($request, $validated, $fee): void {
+        if (is_string($request->user()->withdrawal_pin) && $request->user()->withdrawal_pin !== '') {
+            if (! isset($validated['withdrawal_pin'])
+                || ! Hash::check($validated['withdrawal_pin'], $request->user()->withdrawal_pin)) {
+                throw ValidationException::withMessages([
+                    'withdrawal_pin' => 'PIN penarikan tidak sesuai.',
+                ]);
+            }
+        }
+
+        $withdrawal = null;
+        DB::transaction(function () use ($request, $validated, $fee, &$withdrawal): void {
             $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
             $reservedAmount = (int) $validated['amount'] + $fee;
 
@@ -75,6 +88,15 @@ class WithdrawalController extends Controller
                 $user,
             );
         });
+
+        $audit->record(
+            'withdrawal.requested',
+            $withdrawal,
+            null,
+            ['amount' => $withdrawal->amount, 'fee' => $withdrawal->fee, 'status' => 'pending'],
+            $request->user(),
+            $request,
+        );
 
         return redirect()->route('withdrawals.index')->with(
             'status',

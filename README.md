@@ -6,7 +6,7 @@ Sistem informasi bank sampah berbasis Laravel untuk pengelolaan nasabah dan tran
 
 - Registrasi nasabah, login, logout, dan dashboard sesuai peran `admin` atau `user`.
 - Pendaftaran nasabah berstatus menunggu dan baru dapat login setelah admin menyetujui.
-- Pendaftaran nasabah Kampung Darkan Barat dengan pilihan RT 31, RT 57, atau RT 35 serta ringkasan saldo per RT untuk admin.
+- Pendaftaran nasabah Kampung Darakan Barat dengan pilihan RT 31, RT 57, atau RT 35 serta ringkasan saldo per RT untuk admin.
 - Dashboard admin menampilkan total berat setoran yang disetujui, dikelompokkan berdasarkan jenis sampah.
 - Buku besar saldo mencatat setoran, penahanan penarikan, dan pengembalian saldo.
 - Laporan setoran yang disetujui dapat difilter berdasarkan tanggal, RT, dan jenis sampah, lalu diunduh sebagai CSV.
@@ -54,11 +54,32 @@ Atur `BANK_SAMPAH_WITHDRAWAL_MINIMUM=10000` dan isi `BANK_SAMPAH_WITHDRAWAL_FEE`
 
 Nasabah mengirim permintaan, lalu saldo nominal plus biaya ditahan. Admin menyetujui sebelum aplikasi mengirim payout bank IDR ke Xendit. Status awal payout dapat berupa antrean/pemrosesan; admin harus memeriksa status sebenarnya di dashboard Xendit sebelum memperbarui status secara manual. Penolakan atau kegagalan mengembalikan saldo yang ditahan. Aplikasi memakai idempotency key agar percobaan ulang tidak membuat payout ganda. Simulasi dan detail status tersedia di dokumentasi [Xendit Payout Test Scenarios](https://docs.xendit.co/docs/test-scenarios-payouts.md) dan [Payout Status Lifecycle](https://docs.xendit.co/docs/payout-status-lifecycle.md).
 
+Untuk sinkronisasi status otomatis, buat callback webhook Xendit ke `/webhooks/xendit` dan set `XENDIT_CALLBACK_TOKEN` sama dengan Callback Verification Token pada dashboard Xendit. Webhook divalidasi dengan token callback, status gagal mengembalikan saldo hanya sekali, dan webhook yang sudah selesai tidak diproses ulang.
+
 Saat mendaftar, nasabah wajib memilih RT 31, RT 57, atau RT 35. Admin juga dapat menetapkan atau memperbarui RT nasabah lama melalui **Kelola nasabah → Ubah**. Akun lama yang belum dilengkapi RT ditampilkan terpisah sebagai **RT belum ditentukan** sampai admin memperbarui datanya. Daftar pilihan RT diatur pada `config/bank-sampah.php`.
 
 Dashboard admin menampilkan ringkasan operasional, pengelolaan nasabah, dan persetujuan setoran. Pendaftar hanya dapat login setelah admin menyetujui akun di menu **Kelola nasabah**. Nasabah melihat saldo dan riwayat setoran. Akses setiap fitur dibatasi di sisi server berdasarkan role.
 
-## Pengujian
+## ## Fitur keamanan dan operasional
+
+- Verifikasi email dan OTP 2FA untuk admin.
+- PIN penarikan 6 digit, perubahan kata sandi, dan pengelolaan sesi perangkat.
+- Audit log untuk status akun dan setoran.
+- Jadwal setoran nasabah.
+- Kelola kategori sampah, harga, riwayat harga, dan status aktif.
+- Sinkronisasi status payout Xendit berkala.
+- Backup SQLite dan foto setoran ke arsip ZIP dengan retensi.
+- CAPTCHA Cloudflare Turnstile yang aktif bila credential dikonfigurasi.
+- PWA, tema gelap, dan pemilihan foto melalui kamera HP.
+- Adapter konfigurasi SMS dan WhatsApp melalui endpoint API.
+
+Jalankan scheduler Laravel agar sinkronisasi payout dan backup harian aktif:
+
+```powershell
+php artisan schedule:work
+```
+
+Untuk produksi, tambahkan satu cron pada Windows Task Scheduler atau service hosting untuk menjalankan `php artisan schedule:run` setiap menit.
 
 ```bash
 php artisan test

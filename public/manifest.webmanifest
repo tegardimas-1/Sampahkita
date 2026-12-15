@@ -1,0 +1,16 @@
+{
+  "name": "SampahKita",
+  "short_name": "SampahKita",
+  "description": "Bank Sampah Kampung Darakan Barat",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f9f6",
+  "theme_color": "#238a5b",
+  "icons": [
+    {
+      "src": "/images/Logo%20Sampah%20Kita%20No%20BG.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
