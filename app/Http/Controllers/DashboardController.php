@@ -41,7 +41,9 @@ class DashboardController extends Controller
                 'pendingUserCount' => User::where('role', User::ROLE_USER)
                     ->where('account_status', User::ACCOUNT_PENDING)
                     ->count(),
-                'pendingCount' => WasteTransaction::where('status', 'pending')->count(),
+                'pendingCount' => WasteTransaction::whereIn('status', ['pending', 'awaiting_dropoff'])->count(),
+                'pendingReviewCount' => WasteTransaction::where('status', 'pending')->count(),
+                'awaitingDropoffCount' => WasteTransaction::where('status', 'awaiting_dropoff')->count(),
                 'pendingWithdrawalCount' => BalanceWithdrawal::where('status', BalanceWithdrawal::STATUS_PENDING)->count(),
                 'totalWeight' => WasteTransaction::where('status', 'approved')->sum('weight_kg'),
                 'monthlyDepositChart' => $monthlyDepositChart,
@@ -120,6 +122,9 @@ class DashboardController extends Controller
                 'user' => $user,
                 'totalWeight' => $user->wasteTransactions()->where('status', 'approved')->sum('weight_kg'),
                 'pendingCount' => $user->wasteTransactions()->where('status', 'pending')->count(),
+                'awaitingDropoffCount' => $user->wasteTransactions()->where('status', 'awaiting_dropoff')->count(),
+                'recentNotifications' => $user->unreadNotifications()->latest()->limit(5)->get(),
+                'unreadNotificationCount' => $user->unreadNotifications()->count(),
                 'depositGroups' => $depositGroups,
                 'withdrawals' => $user->balanceWithdrawals()
                     ->latest()

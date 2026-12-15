@@ -75,11 +75,11 @@
 
                 <article class="stat-card admin-stat-pending">
                     <div class="stat-top">
-                        <span>Setoran menunggu</span>
+                        <span>Setoran perlu diproses</span>
                         <span class="stat-icon amber-icon">◷</span>
                     </div>
                     <strong>{{ number_format($pendingCount) }}</strong>
-                    <small>Perlu diperiksa</small>
+                    <small>{{ number_format($pendingReviewCount) }} tinjauan · {{ number_format($awaitingDropoffCount) }} menunggu penimbangan</small>
                 </article>
 
                 <article class="stat-card admin-stat-weight">
@@ -294,7 +294,7 @@
                         <h2>Semua setoran</h2>
                         <p>Periksa setoran yang masuk dari nasabah.</p>
                     </div>
-                    <span class="count-pill">{{ $pendingCount }} menunggu</span>
+                    <span class="count-pill">{{ $pendingCount }} perlu diproses</span>
                 </div>
 
                 @if ($transactions->isEmpty())
@@ -313,7 +313,7 @@
                                     <th>FOTO</th>
                                     <th>TANGGAL</th>
                                     <th>BERAT</th>
-                                    <th>NILAI</th>
+                                    <th>NILAI SETORAN</th>
                                     <th>STATUS / AKSI</th>
                                 </tr>
                             </thead>
@@ -343,19 +343,27 @@
                                         </td>
 
                                         <td>{{ $transaction->created_at->format('d M Y') }}</td>
-                                        <td>{{ number_format((float) $transaction->weight_kg, 1, ',', '.') }} kg</td>
-                                        <td>Rp {{ number_format($transaction->total_value, 0, ',', '.') }}</td>
+                                        <td>
+                                            @if ($transaction->weighed_at)
+                                                <strong>{{ number_format((float) $transaction->weight_kg, 2, ',', '.') }} kg</strong>
+                                                <small class="table-sub">Ditimbang {{ $transaction->weighed_at->format('d M Y H:i') }}</small>
+                                            @else
+                                                {{ number_format((float) ($transaction->estimated_weight_kg ?? $transaction->weight_kg), 2, ',', '.') }} kg
+                                                <small class="table-sub">Perkiraan nasabah</small>
+                                            @endif
+                                        </td>
+                                        <td>Rp {{ number_format($transaction->total_value, 0, ',', '.') }}<small class="table-sub">{{ $transaction->weighed_at ? 'Nilai final' : 'Perkiraan' }}</small></td>
 
                                         <td>
                                             @if ($transaction->status === 'pending')
                                                 <div class="action-group">
                                                     <form
                                                         method="POST"
-                                                        action="{{ route('admin.transactions.update', [$transaction, 'approved']) }}"
+                                                        action="{{ route('admin.transactions.update', [$transaction, 'awaiting_dropoff']) }}"
                                                     >
                                                         @csrf
                                                         @method('PATCH')
-                                                        <button class="button button-approve" type="submit">Setujui</button>
+                                                        <button class="button button-approve" type="submit">Setujui pengajuan</button>
                                                     </form>
 
                                                     <form
@@ -387,11 +395,32 @@
                                                         </button>
                                                     </form>
                                                 </div>
+                                            @elseif ($transaction->status === 'awaiting_dropoff')
+                                                <form method="POST" action="{{ route('admin.transactions.update', [$transaction, 'approved']) }}" class="weighing-form">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <label for="actual_weight_kg_{{ $transaction->id }}">Berat aktual saat ditimbang (kg)</label>
+                                                    <input
+                                                        class="plain-input"
+                                                        id="actual_weight_kg_{{ $transaction->id }}"
+                                                        name="actual_weight_kg"
+                                                        type="number"
+                                                        min="0.01"
+                                                        max="10000"
+                                                        step="0.01"
+                                                        value="{{ old('actual_weight_kg') }}"
+                                                        required
+                                                    >
+                                                    @error('actual_weight_kg')<small class="field-error">{{ $message }}</small>@enderror
+                                                    <small class="table-sub">Perkiraan {{ number_format((float) ($transaction->estimated_weight_kg ?? $transaction->weight_kg), 2, ',', '.') }} kg · Rp {{ number_format((float) $transaction->price_per_kg, 0, ',', '.') }}/kg</small>
+                                                    <button class="button button-approve" type="submit">Simpan timbang &amp; kredit saldo</button>
+                                                </form>
                                             @else
                                                 <span class="status-badge status-{{ $transaction->status }}">
                                                     {{ [
                                                         'pending' => 'Menunggu',
-                                                        'approved' => 'Disetujui',
+                                                        'awaiting_dropoff' => 'Menunggu dibawa ke lokasi',
+                                                        'approved' => 'Ditimbang · saldo masuk',
                                                         'rejected' => 'Ditolak',
                                                     ][$transaction->status] }}
                                                 </span>

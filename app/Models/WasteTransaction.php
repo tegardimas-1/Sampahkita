@@ -12,6 +12,9 @@ class WasteTransaction extends Model
         'waste_category_id',
         'deposit_group_id',
         'weight_kg',
+        'estimated_weight_kg',
+        'weighed_at',
+        'weighed_by',
         'price_per_kg',
         'notes',
         'photo_path',
@@ -23,7 +26,9 @@ class WasteTransaction extends Model
     {
         return [
             'weight_kg' => 'decimal:2',
+            'estimated_weight_kg' => 'decimal:2',
             'price_per_kg' => 'decimal:2',
+            'weighed_at' => 'datetime',
         ];
     }
 
@@ -35,6 +40,11 @@ class WasteTransaction extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(WasteCategory::class, 'waste_category_id');
+    }
+
+    public function weigher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'weighed_by');
     }
 
     public function getTotalValueAttribute(): float

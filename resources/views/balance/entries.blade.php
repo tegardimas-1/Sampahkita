@@ -16,7 +16,7 @@
                 @if ($entries->isEmpty())
                     <div class="empty-state"><div>◈</div><strong>Belum ada riwayat saldo</strong><p>Perubahan saldo selanjutnya akan tercatat di sini.</p></div>
                 @else
-                    <div class="table-wrap"><table><thead><tr><th>TANGGAL</th><th>JENIS</th><th>KETERANGAN</th><th>PERUBAHAN</th><th>SALDO SETELAHNYA</th><th>PEMROSES</th></tr></thead><tbody>
+                    <div class="table-wrap"><table><thead><tr><th>TANGGAL</th><th>JENIS</th><th>KETERANGAN</th><th>PERUBAHAN</th><th>SALDO SETELAHNYA</th><th>PEMROSES</th><th>DETAIL</th></tr></thead><tbody>
                         @foreach ($entries as $entry)
                             <tr>
                                 <td>{{ $entry->created_at->format('d M Y H:i') }}</td>
@@ -25,6 +25,7 @@
                                 <td><strong>{{ $entry->entry_type === 'deposit' || $entry->entry_type === 'refund' ? '+' : '−' }} Rp {{ number_format((float) $entry->amount, 0, ',', '.') }}</strong></td>
                                 <td>Rp {{ number_format((float) $entry->balance_after, 0, ',', '.') }}</td>
                                 <td>{{ $entry->actor?->name ?? 'Sistem' }}</td>
+                                <td>@if ($entry->reference_type === 'WasteTransaction' && $entry->reference_id)<a class="text-link" href="{{ route('transactions.receipt', $entry->reference_id) }}">Bukti setoran →</a>@else — @endif</td>
                             </tr>
                         @endforeach
                     </tbody></table></div>

@@ -28,11 +28,33 @@ document.querySelectorAll('[data-photo-carousel]').forEach((carousel) => {
     const counter = carousel.querySelector('[data-carousel-counter]');
     const previousButton = carousel.querySelector('[data-carousel-previous]');
     const nextButton = carousel.querySelector('[data-carousel-next]');
+    const rotationButton = carousel.querySelector('[data-carousel-rotation]');
 
     if (slides.length < 2 || ! counter || ! previousButton || ! nextButton) return;
 
     let activeIndex = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-active')));
     let swipeStart = null;
+    let autoplayPaused = reducedMotion;
+    let pointerInside = false;
+    let autoplayTimer = null;
+
+    const updateRotationButton = () => {
+        if (! rotationButton) return;
+        rotationButton.textContent = autoplayPaused ? '▶' : 'Ⅱ';
+        rotationButton.setAttribute('aria-label', autoplayPaused ? 'Putar otomatis' : 'Jeda putar otomatis');
+        rotationButton.setAttribute('aria-pressed', String(autoplayPaused));
+    };
+
+    const scheduleAutoplay = () => {
+        window.clearTimeout(autoplayTimer);
+        autoplayTimer = null;
+
+        if (reducedMotion || autoplayPaused || pointerInside || document.hidden) return;
+
+        autoplayTimer = window.setTimeout(() => {
+            updateSlide(activeIndex + 1);
+        }, 5000);
+    };
 
     const updateSlide = (index) => {
         activeIndex = (index + slides.length) % slides.length;
@@ -48,6 +70,7 @@ document.querySelectorAll('[data-photo-carousel]').forEach((carousel) => {
         });
 
         counter.textContent = `${String(activeIndex + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+        scheduleAutoplay();
     };
 
     previousButton.addEventListener('click', () => {
@@ -63,6 +86,33 @@ document.querySelectorAll('[data-photo-carousel]').forEach((carousel) => {
             updateSlide(Number(dot.dataset.carouselDot));
         });
     });
+
+    if (rotationButton) {
+        rotationButton.hidden = reducedMotion;
+        rotationButton.addEventListener('click', () => {
+            autoplayPaused = ! autoplayPaused;
+            updateRotationButton();
+            scheduleAutoplay();
+        });
+    }
+
+    carousel.addEventListener('pointerenter', () => {
+        pointerInside = true;
+        scheduleAutoplay();
+    });
+
+    carousel.addEventListener('pointerleave', () => {
+        pointerInside = false;
+        scheduleAutoplay();
+    });
+
+    carousel.addEventListener('focusin', () => {
+        autoplayPaused = true;
+        updateRotationButton();
+        scheduleAutoplay();
+    });
+
+    document.addEventListener('visibilitychange', scheduleAutoplay);
 
     carousel.addEventListener('keydown', (event) => {
         if (event.key === 'ArrowLeft') {
@@ -95,6 +145,7 @@ document.querySelectorAll('[data-photo-carousel]').forEach((carousel) => {
         swipeStart = null;
     });
 
+    updateRotationButton();
     updateSlide(activeIndex);
 });
 

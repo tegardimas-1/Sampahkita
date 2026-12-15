@@ -8,10 +8,27 @@
         <div class="dashboard-content">
             @if (session('status'))<div class="alert alert-success">{{ session('status') }}</div>@endif
             <div class="welcome-row"><div><span class="eyebrow">RINGKASAN AKUN</span><h1>Halo, {{ explode(' ', $user->name)[0] }} <span>✳</span></h1><p>Siap membuat dampak baik hari ini?</p></div><div class="action-group"><a class="button button-outline" href="{{ route('withdrawals.index') }}">↗ Tarik saldo</a><a class="button button-green" href="{{ route('transactions.create') }}">＋ Ajukan setoran</a></div></div>
+            @if ($recentNotifications->isNotEmpty())
+                <section class="customer-notifications" aria-labelledby="customer-notifications-title">
+                    <div class="customer-notifications-heading"><div><span class="eyebrow">PEMBARUAN AKUN</span><h2 id="customer-notifications-title">Notifikasi terbaru</h2></div><span class="notification-count">{{ $unreadNotificationCount }} belum dibaca</span></div>
+                    <div class="customer-notification-list">
+                        @foreach ($recentNotifications as $notification)
+                            <article class="customer-notification">
+                                <span class="notification-mark" aria-hidden="true">{{ ($notification->data['status'] ?? '') === 'approved' ? '✓' : '•' }}</span>
+                                <div class="customer-notification-copy"><strong>{{ $notification->data['title'] ?? 'Pembaruan setoran' }}</strong><p>{{ $notification->data['message'] ?? 'Ada pembaruan pada akunmu.' }}</p><small>{{ $notification->created_at->diffForHumans() }}</small></div>
+                                <div class="customer-notification-actions">
+                                    @if (! empty($notification->data['transaction_id']))<a class="text-link" href="{{ route('transactions.receipt', $notification->data['transaction_id']) }}">Lihat detail</a>@endif
+                                    <form method="POST" action="{{ route('notifications.read', $notification->id) }}">@csrf @method('PATCH')<button class="notification-read" type="submit">Tandai dibaca</button></form>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
             <section class="stats-grid">
                 <article class="stat-card balance-card"><div class="stat-top"><span>Saldo tabungan</span><span class="stat-icon mint-icon">◈</span></div><strong>Rp {{ number_format((float) $user->balance, 0, ',', '.') }}</strong><small>Nilai dari setoran terverifikasi</small></article>
                 <article class="stat-card customer-weight-card"><div class="stat-top"><span>Total sampah tersetor</span><span class="stat-icon green-icon">♻</span></div><strong>{{ number_format((float) $totalWeight, 1, ',', '.') }} <em>kg</em></strong><small>Akumulasi setoran disetujui</small></article>
-                <article class="stat-card customer-pending-card"><div class="stat-top"><span>Menunggu verifikasi</span><span class="stat-icon amber-icon">◷</span></div><strong>{{ $pendingCount }} <em>pengajuan</em></strong><small>Admin akan segera meninjau</small></article>
+                <article class="stat-card customer-pending-card"><div class="stat-top"><span>Proses setoran</span><span class="stat-icon amber-icon">◷</span></div><strong>{{ $pendingCount }} <em>ditinjau</em></strong><small>{{ $awaitingDropoffCount }} disetujui · menunggu dibawa ke lokasi</small></article>
             </section>
             <section class="content-card customer-withdrawal-history withdrawal-history" id="riwayat-penarikan">
                 <div class="card-heading"><div><h2>Riwayat penarikan</h2><p>Penarikan diproses setelah ditinjau admin.</p></div><a class="text-link" href="{{ route('withdrawals.index') }}">Ajukan penarikan <span>→</span></a></div>
@@ -35,11 +52,13 @@
                         @foreach ($depositGroups as $depositItems)
                             @php($representative = $depositItems->first())
                             <tr>
-                                <td><div class="deposit-summary-list">@foreach ($depositItems as $item)<span><span class="table-icon">♻</span><strong>{{ $item->category->name }}</strong><small class="table-sub">{{ number_format((float) $item->weight_kg, 1, ',', '.') }} kg</small></span>@endforeach</div></td>
+                                <td><div class="deposit-summary-list">@foreach ($depositItems as $item)<span><span class="table-icon">♻</span><strong>{{ $item->category->name }}</strong><small class="table-sub">{{ $item->weighed_at ? 'Berat aktual' : 'Perkiraan' }} · {{ number_format((float) ($item->weighed_at ? $item->weight_kg : ($item->estimated_weight_kg ?? $item->weight_kg)), 2, ',', '.') }} kg</small><small class="table-sub">Rp {{ number_format((float) $item->price_per_kg, 0, ',', '.') }}/kg</small></span>@endforeach</div></td>
                                 <td>{{ $representative->created_at->format('d M Y') }}</td>
-                                <td>{{ number_format($depositItems->sum(fn ($item) => (float) $item->weight_kg), 1, ',', '.') }} kg</td>
-                                <td>Rp {{ number_format($depositItems->sum(fn ($item) => $item->total_value), 0, ',', '.') }}</td>
-                                <td><div class="deposit-summary-list">@foreach ($depositItems as $item)<span><small><span class="status-badge status-{{ $item->status }}">{{ ['pending' => 'Menunggu', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'][$item->status] }}</span></small>@if ($item->rejection_reason)<small class="table-sub rejection-reason-text">Alasan: {{ $item->rejection_reason }}</small>@endif</span>@endforeach</div></td>
+                                @php($groupFullyWeighed = $depositItems->every(fn ($item) => $item->weighed_at !== null))
+                                @php($groupWeight = $depositItems->sum(fn ($item) => (float) ($item->weighed_at ? $item->weight_kg : ($item->estimated_weight_kg ?? $item->weight_kg))))
+                                <td>{{ number_format($groupWeight, 2, ',', '.') }} kg<small class="table-sub">{{ $groupFullyWeighed ? 'Berat final' : 'Estimasi saat ini' }}</small></td>
+                                <td>Rp {{ number_format($depositItems->sum(fn ($item) => $item->total_value), 0, ',', '.') }}<small class="table-sub">{{ $groupFullyWeighed ? 'Nilai final' : 'Estimasi saat ini' }}</small></td>
+                                <td><div class="deposit-summary-list">@foreach ($depositItems as $item)<span><small><span class="status-badge status-{{ $item->status }}">{{ ['pending' => 'Menunggu tinjauan', 'awaiting_dropoff' => 'Disetujui · bawa ke lokasi', 'approved' => 'Ditimbang · saldo masuk', 'rejected' => 'Ditolak'][$item->status] }}</span></small>@if ($item->weighed_at)<small class="table-sub">Ditimbang petugas {{ $item->weighed_at->format('d M Y H:i') }}</small>@endif @if ($item->rejection_reason)<small class="table-sub rejection-reason-text">Alasan: {{ $item->rejection_reason }}</small>@endif</span>@endforeach</div></td>
                                 <td><div class="deposit-summary-list">@forelse ($depositItems->filter(fn ($item) => $item->photo_path) as $item)<span><strong>{{ $item->category->name }}</strong><small><a class="button button-edit" href="{{ route('transactions.photo', $item) }}" target="_blank" rel="noopener">Lihat foto</a></small></span>@empty<span class="table-muted">—</span>@endforelse</div></td>
                                 <td><a class="button button-edit" href="{{ route('transactions.receipt', $representative) }}">Lihat bukti</a></td>
                             </tr>

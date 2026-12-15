@@ -15,6 +15,7 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\DepositScheduleController;
 use App\Http\Controllers\WasteCategoryController;
 use App\Http\Controllers\AccountSessionController;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -50,6 +51,8 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'approved.account'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::patch('/notifikasi/{notificationId}/baca', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/keamanan-akun', [AccountSecurityController::class, 'edit'])->name('account.security');
     Route::patch('/keamanan-akun/password', [AccountSecurityController::class, 'updatePassword'])->name('account.password.update');
@@ -121,6 +124,6 @@ Route::middleware(['auth', 'approved.account'])->group(function () {
         ->name('withdrawals.store');
     Route::patch('/admin/setoran/{transaction}/{status}', [WasteTransactionController::class, 'updateStatus'])
         ->middleware('can:be-admin')
-        ->whereIn('status', ['approved', 'rejected'])
+        ->whereIn('status', ['awaiting_dropoff', 'approved', 'rejected'])
         ->name('admin.transactions.update');
 });

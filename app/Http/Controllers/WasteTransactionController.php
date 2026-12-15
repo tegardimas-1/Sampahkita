@@ -113,6 +113,7 @@ class WasteTransactionController extends Controller
                         'user_id' => $request->user()->id,
                         'waste_category_id' => $category->id,
                         'weight_kg' => $item['weight_kg'],
+                        'estimated_weight_kg' => $item['weight_kg'],
                         'price_per_kg' => $category->price_per_kg,
                         'notes' => $validated['notes'] ?? null,
                         'photo_path' => $photoPath,
@@ -137,16 +138,23 @@ class WasteTransactionController extends Controller
         AuditLogService $audit,
     ): RedirectResponse
     {
+        $oldStatus = $transaction->status;
+
         DB::transaction(function () use ($request, $transaction, $status, $ledger): void {
             $lockedTransaction = WasteTransaction::whereKey($transaction->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($lockedTransaction->status !== 'pending') {
-                abort(409, 'Setoran ini sudah diproses.');
+            $allowedTransition = ($lockedTransaction->status === 'pending'
+                    && in_array($status, ['awaiting_dropoff', 'rejected'], true))
+                || ($lockedTransaction->status === 'awaiting_dropoff' && $status === 'approved');
+
+            if (! $allowedTransition) {
+                abort(409, 'Status setoran ini tidak dapat diubah lagi.');
             }
 
             $rejectionReason = null;
+            $actualWeight = null;
             if ($status === 'rejected') {
                 $reasonField = 'rejection_reason_'.$lockedTransaction->id;
                 $validated = $request->validate([
@@ -155,17 +163,30 @@ class WasteTransactionController extends Controller
                 $rejectionReason = $validated[$reasonField];
             }
 
+            if ($status === 'approved') {
+                $validated = $request->validate([
+                    'actual_weight_kg' => ['required', 'numeric', 'gt:0', 'max:10000'],
+                ]);
+                $actualWeight = round((float) $validated['actual_weight_kg'], 2);
+            }
+
             $lockedTransaction->update([
                 'status' => $status,
                 'rejection_reason' => $rejectionReason,
+                ...($status === 'approved' ? [
+                    'estimated_weight_kg' => $lockedTransaction->estimated_weight_kg ?? $lockedTransaction->weight_kg,
+                    'weight_kg' => $actualWeight,
+                    'weighed_at' => now(),
+                    'weighed_by' => $request->user()->id,
+                ] : []),
             ]);
 
             if ($status === 'approved') {
                 $ledger->credit(
                     $lockedTransaction->user,
-                    $lockedTransaction->weight_kg * $lockedTransaction->price_per_kg,
+                    $actualWeight * (float) $lockedTransaction->price_per_kg,
                     \App\Models\BalanceEntry::TYPE_DEPOSIT,
-                    'Setoran sampah '.$lockedTransaction->id.' disetujui',
+                    'Setoran #'.$lockedTransaction->id.' · '.number_format($actualWeight, 2, ',', '.').' kg × Rp '.number_format((float) $lockedTransaction->price_per_kg, 0, ',', '.').'/kg',
                     $lockedTransaction,
                     auth()->user(),
                 );
@@ -177,7 +198,7 @@ class WasteTransactionController extends Controller
         $audit->record(
             'deposit.status_changed',
             $updatedTransaction,
-            ['status' => 'pending'],
+            ['status' => $oldStatus],
             ['status' => $status],
             $request->user(),
             $request,
@@ -185,7 +206,11 @@ class WasteTransactionController extends Controller
 
         return redirect()->route('dashboard')->with(
             'status',
-            $status === 'approved' ? 'Setoran disetujui dan saldo nasabah diperbarui.' : 'Setoran ditolak.'
+            match ($status) {
+                'awaiting_dropoff' => 'Pengajuan disetujui. Nasabah diminta membawa sampah ke bank sampah untuk ditimbang petugas.',
+                'approved' => 'Hasil timbang tersimpan dan saldo nasabah sudah diperbarui.',
+                default => 'Setoran ditolak.',
+            }
         );
     }
 }

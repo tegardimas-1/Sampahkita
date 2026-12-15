@@ -12,19 +12,46 @@ class WasteTransactionStatusChanged extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database', 'mail'];
     }
 
     public function toMail(object $notifiable): MailMessage
     {
-        $approved = $this->transaction->status === 'approved';
+        $subject = match ($this->transaction->status) {
+            'awaiting_dropoff' => 'Pengajuan setoran Anda disetujui',
+            'approved' => 'Hasil timbang dan saldo setoran tersedia',
+            default => 'Pengajuan setoran Anda ditolak',
+        };
 
         return (new MailMessage)
-            ->subject($approved ? 'Setoran sampah Anda disetujui' : 'Setoran sampah Anda ditolak')
+            ->subject($subject)
             ->greeting('Halo, '.$notifiable->name)
-            ->line($approved
-                ? 'Setoran sampah Anda telah disetujui dan nilai saldo sudah ditambahkan.'
-                : 'Setoran sampah Anda ditolak. '.$this->transaction->rejection_reason)
+            ->line($this->message())
             ->action('Lihat riwayat setoran', route('dashboard'));
+    }
+
+    public function toArray(object $notifiable): array
+    {
+        return [
+            'title' => match ($this->transaction->status) {
+                'awaiting_dropoff' => 'Pengajuan disetujui',
+                'approved' => 'Penimbangan selesai',
+                default => 'Pengajuan ditolak',
+            },
+            'message' => $this->message(),
+            'transaction_id' => $this->transaction->id,
+            'status' => $this->transaction->status,
+            'weight_kg' => (float) $this->transaction->weight_kg,
+            'amount' => $this->transaction->status === 'approved' ? $this->transaction->total_value : null,
+        ];
+    }
+
+    private function message(): string
+    {
+        return match ($this->transaction->status) {
+            'awaiting_dropoff' => 'Silakan bawa '.$this->transaction->category->name.' ke bank sampah. Petugas akan menimbang dan mencatat berat akhirnya sebelum saldo diperbarui.',
+            'approved' => 'Petugas mencatat '.number_format((float) $this->transaction->weight_kg, 2, ',', '.').' kg '.$this->transaction->category->name.'. Saldo bertambah Rp '.number_format($this->transaction->total_value, 0, ',', '.').'.',
+            default => 'Setoran '.$this->transaction->category->name.' ditolak. Alasan: '.$this->transaction->rejection_reason,
+        };
     }
 }

@@ -111,6 +111,7 @@
                         <button class="gf-scene-control" type="button" data-carousel-next aria-label="Foto berikutnya">
                             <svg class="gf-ico" aria-hidden="true"><use href="#i-arrow"/></svg>
                         </button>
+                        <button class="gf-scene-control gf-scene-rotation" type="button" data-carousel-rotation aria-label="Jeda putar otomatis" aria-pressed="false">Ⅱ</button>
                     </div>
                 </figcaption>
             </figure>
