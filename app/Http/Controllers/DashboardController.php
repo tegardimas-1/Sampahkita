@@ -114,28 +114,63 @@ class DashboardController extends Controller
         }
 
         if ($user->role === User::ROLE_USER) {
+            $depositFilterRules = [
+                'deposit_status' => ['nullable', Rule::in(['all', 'pending', 'awaiting_dropoff', 'approved', 'rejected'])],
+                'deposit_category' => ['nullable', 'integer', 'exists:waste_categories,id'],
+                'deposit_start_date' => ['nullable', 'date'],
+                'deposit_end_date' => ['nullable', 'date'],
+            ];
+            if ($request->filled('deposit_start_date')) {
+                $depositFilterRules['deposit_end_date'][] = 'after_or_equal:deposit_start_date';
+            }
+            $depositFilters = $request->validate($depositFilterRules);
+            $depositFilters = [
+                'status' => $depositFilters['deposit_status'] ?? 'all',
+                'category' => $depositFilters['deposit_category'] ?? '',
+                'start_date' => $depositFilters['deposit_start_date'] ?? '',
+                'end_date' => $depositFilters['deposit_end_date'] ?? '',
+            ];
+            $applyDepositFilters = function ($query) use ($depositFilters): void {
+                if ($depositFilters['status'] !== 'all') {
+                    $query->where('status', $depositFilters['status']);
+                }
+                if ($depositFilters['category'] !== '') {
+                    $query->where('waste_category_id', $depositFilters['category']);
+                }
+                if ($depositFilters['start_date'] !== '') {
+                    $query->whereDate('created_at', '>=', $depositFilters['start_date']);
+                }
+                if ($depositFilters['end_date'] !== '') {
+                    $query->whereDate('created_at', '<=', $depositFilters['end_date']);
+                }
+            };
+
             $depositPageName = 'deposits_page';
             $depositPageSize = 5;
             $groupedDeposits = $user->wasteTransactions()
-                ->whereNotNull('deposit_group_id')
-                ->select('deposit_group_id')
+                ->whereNotNull('deposit_group_id');
+            $applyDepositFilters($groupedDeposits);
+            $groupedDeposits->select('deposit_group_id')
                 ->selectRaw('NULL as transaction_id')
                 ->selectRaw('MAX(id) as latest_id')
                 ->groupBy('deposit_group_id');
             $legacyDeposits = $user->wasteTransactions()
-                ->whereNull('deposit_group_id')
-                ->selectRaw('NULL as deposit_group_id')
+                ->whereNull('deposit_group_id');
+            $applyDepositFilters($legacyDeposits);
+            $legacyDeposits->selectRaw('NULL as deposit_group_id')
                 ->selectRaw('id as transaction_id')
                 ->selectRaw('id as latest_id');
             $depositGroups = DB::query()
                 ->fromSub($groupedDeposits->unionAll($legacyDeposits), 'deposit_groups')
                 ->orderByDesc('latest_id')
-                ->paginate($depositPageSize, ['deposit_group_id', 'transaction_id', 'latest_id'], $depositPageName);
+                ->paginate($depositPageSize, ['deposit_group_id', 'transaction_id', 'latest_id'], $depositPageName)
+                ->withQueryString();
 
             $pageGroups = $depositGroups->getCollection();
             $depositGroupIds = $pageGroups->pluck('deposit_group_id')->filter()->values();
             $legacyTransactionIds = $pageGroups->pluck('transaction_id')->filter()->values();
             $transactionQuery = $user->wasteTransactions()->with('category');
+            $applyDepositFilters($transactionQuery);
 
             if ($depositGroupIds->isNotEmpty() && $legacyTransactionIds->isNotEmpty()) {
                 $transactionQuery->where(function ($query) use ($depositGroupIds, $legacyTransactionIds): void {
@@ -169,6 +204,8 @@ class DashboardController extends Controller
                 'recentNotifications' => $user->unreadNotifications()->latest()->limit(5)->get(),
                 'unreadNotificationCount' => $user->unreadNotifications()->count(),
                 'depositGroups' => $depositGroups,
+                'depositFilters' => $depositFilters,
+                'depositCategories' => WasteCategory::orderBy('name')->get(),
                 'withdrawals' => $user->balanceWithdrawals()
                     ->latest()
                     ->paginate(5, ['*'], 'withdrawals_page')

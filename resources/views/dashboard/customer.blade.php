@@ -45,8 +45,26 @@
             </section>
             <section class="content-card customer-deposit-history" id="riwayat-setoran">
                 <div class="card-heading"><div><h2>Riwayat setoran</h2><p>Pantau status pengajuan sampahmu.</p></div><a class="text-link" href="{{ route('transactions.create') }}">Setor sampah <span>→</span></a></div>
+                <form class="customer-deposit-filters" method="GET" action="{{ route('dashboard') }}#riwayat-setoran" aria-label="Filter riwayat setoran">
+                    <label>Status
+                        <select name="deposit_status">
+                            <option value="all" @selected($depositFilters['status'] === 'all')>Semua status</option>
+                            <option value="pending" @selected($depositFilters['status'] === 'pending')>Menunggu ditinjau</option>
+                            <option value="awaiting_dropoff" @selected($depositFilters['status'] === 'awaiting_dropoff')>Menunggu dibawa ke lokasi</option>
+                            <option value="approved" @selected($depositFilters['status'] === 'approved')>Selesai ditimbang</option>
+                            <option value="rejected" @selected($depositFilters['status'] === 'rejected')>Ditolak</option>
+                        </select>
+                    </label>
+                    <label>Jenis sampah
+                        <select name="deposit_category"><option value="">Semua jenis</option>@foreach ($depositCategories as $category)<option value="{{ $category->id }}" @selected((string) $depositFilters['category'] === (string) $category->id)>{{ $category->name }}</option>@endforeach</select>
+                    </label>
+                    <label>Dari tanggal<input type="date" name="deposit_start_date" value="{{ $depositFilters['start_date'] }}"></label>
+                    <label>Sampai tanggal<input type="date" name="deposit_end_date" value="{{ $depositFilters['end_date'] }}"></label>
+                    <div class="customer-deposit-filter-actions"><button class="button button-green" type="submit">Terapkan</button><a class="button button-outline" href="{{ route('dashboard') }}#riwayat-setoran">Reset</a></div>
+                    <p class="customer-deposit-filter-count">{{ number_format($depositGroups->total()) }} kelompok setoran</p>
+                </form>
                 @if ($depositGroups->isEmpty())
-                    <div class="empty-state"><div>♧</div><strong>Belum ada riwayat setoran</strong><p>Mulai dari setoran pertamamu hari ini.</p><a class="button button-outline" href="{{ route('transactions.create') }}">Buat pengajuan</a></div>
+                    <div class="empty-state"><div>♧</div><strong>{{ $depositFilters['status'] !== 'all' || $depositFilters['category'] !== '' || $depositFilters['start_date'] !== '' || $depositFilters['end_date'] !== '' ? 'Tidak ada setoran yang cocok' : 'Belum ada riwayat setoran' }}</strong><p>{{ $depositFilters['status'] !== 'all' || $depositFilters['category'] !== '' || $depositFilters['start_date'] !== '' || $depositFilters['end_date'] !== '' ? 'Ubah filter status, jenis sampah, atau rentang tanggal.' : 'Mulai dari setoran pertamamu hari ini.' }}</p>@if ($depositFilters['status'] === 'all' && $depositFilters['category'] === '' && $depositFilters['start_date'] === '' && $depositFilters['end_date'] === '')<a class="button button-outline" href="{{ route('transactions.create') }}">Buat pengajuan</a>@endif</div>
                 @else
                     <div class="table-wrap"><table><thead><tr><th>JENIS SAMPAH</th><th>TANGGAL</th><th>TOTAL BERAT</th><th>TOTAL NILAI</th><th>STATUS / ALASAN</th><th>FOTO</th><th>BUKTI</th></tr></thead><tbody>
                         @foreach ($depositGroups as $depositItems)

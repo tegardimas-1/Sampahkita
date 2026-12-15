@@ -3095,3 +3095,23 @@ html.theme-dark .alert-error { border-color: #774c45; background: #402b28; color
     .is-loading::after { animation: none; }
     .admin-queue-stage { transition: none; }
 }
+.customer-deposit-filters { display: grid; grid-template-columns: repeat(4, minmax(125px, 1fr)) auto; gap: 11px; align-items: end; padding: 16px 18px; border-bottom: 1px solid #e5e9e1; background: #fafbf7; }
+.customer-deposit-filters label { display: grid; gap: 6px; min-width: 0; color: #43584a; font-size: 12px; font-weight: 700; }
+.customer-deposit-filters input, .customer-deposit-filters select { width: 100%; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid #aab9ad; border-radius: 9px 9px 9px 3px; background: #fff; color: #263a2e; font-size: 13px; }
+.customer-deposit-filter-actions { display: flex; gap: 8px; }
+.customer-deposit-filter-actions .button { min-height: 44px; padding: 0 13px; white-space: nowrap; }
+.customer-deposit-filter-count { grid-column: 1 / -1; margin: -2px 0 0; color: #526258; font-size: 12px; }
+html.theme-dark .customer-deposit-filters { border-color: #3a4b41; background: #202d26; }
+html.theme-dark .customer-deposit-filters label { color: #d5e2d5; }
+html.theme-dark .customer-deposit-filters input, html.theme-dark .customer-deposit-filters select { border-color: #64776a; background: #17211b; color: #edf5f0; }
+html.theme-dark .customer-deposit-filter-actions .button-outline { border-color: #8caa91; color: #d8ead8; }
+html.theme-dark .customer-deposit-filter-count { color: #bdcbbd; }
+@media (max-width: 900px) {
+    .customer-deposit-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .customer-deposit-filter-actions { grid-column: 1 / -1; }
+    .customer-deposit-filter-actions .button { flex: 1; }
+}
+@media (max-width: 420px) {
+    .customer-deposit-filters { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+    .customer-deposit-filter-actions, .customer-deposit-filter-count { grid-column: auto; }
+}
