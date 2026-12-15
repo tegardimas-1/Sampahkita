@@ -20,6 +20,30 @@ document.querySelector('[data-theme-toggle]')?.setAttribute(
     String(document.documentElement.classList.contains('theme-dark')),
 );
 
+document.querySelectorAll('.alert').forEach((alert) => {
+    const isError = alert.classList.contains('alert-error');
+    alert.setAttribute('role', isError ? 'alert' : 'status');
+    alert.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+    alert.setAttribute('aria-atomic', 'true');
+});
+
+document.querySelectorAll('form').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        if (form.dataset.noLoading === 'true' || ! form.checkValidity()) return;
+
+        const button = event.submitter || form.querySelector('button[type="submit"]');
+        if (! button || button.disabled) return;
+
+        button.classList.add('is-loading');
+        button.disabled = true;
+        button.setAttribute('aria-label', 'Sedang diproses, mohon tunggu');
+        form.setAttribute('aria-busy', 'true');
+
+        const label = Array.from(button.childNodes).find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+        if (label) label.textContent = ' Memproses… ';
+    });
+});
+
 document.querySelectorAll('input[type="password"]').forEach((input) => {
     if (/pin/i.test(input.name)) return;
 
@@ -186,12 +210,12 @@ if (! reducedMotion && 'IntersectionObserver' in window) {
             observer.unobserve(entry.target);
         });
     }, {
-        threshold: 0.12,
-        rootMargin: '0px 0px -36px',
+        threshold: 0.08,
+        rootMargin: '0px 0px -16px',
     });
 
     document.querySelectorAll('[data-reveal]').forEach((element, index) => {
-        element.style.animationDelay = `${Math.min(index * 70, 280)}ms`;
+        element.style.animationDelay = `${(index % 4) * 35}ms`;
         revealObserver.observe(element);
     });
 } else {
@@ -223,13 +247,27 @@ const supportsParallax = ! reducedMotion
 if (parallaxScene && supportsParallax) {
     let parallaxFrame = 0;
 
+    let currentOffset = 0;
+    let targetOffset = 0;
+
+    const animateParallax = () => {
+        currentOffset += (targetOffset - currentOffset) * 0.16;
+        if (Math.abs(targetOffset - currentOffset) < 0.08) currentOffset = targetOffset;
+        parallaxScene.style.setProperty('--scene-parallax-y', `${currentOffset.toFixed(2)}px`);
+
+        if (currentOffset !== targetOffset) {
+            parallaxFrame = window.requestAnimationFrame(animateParallax);
+        } else {
+            parallaxFrame = 0;
+        }
+    };
+
     const updateParallax = () => {
         const bounds = parallaxScene.getBoundingClientRect();
         const distanceFromCenter = (bounds.top + bounds.height / 2 - window.innerHeight / 2) / window.innerHeight;
-        const offset = Math.max(-1, Math.min(1, distanceFromCenter)) * -14;
+        targetOffset = Math.max(-1, Math.min(1, distanceFromCenter)) * -14;
 
-        parallaxScene.style.setProperty('--scene-parallax-y', `${offset.toFixed(1)}px`);
-        parallaxFrame = 0;
+        if (! parallaxFrame) parallaxFrame = window.requestAnimationFrame(animateParallax);
     };
 
     const requestParallaxUpdate = () => {

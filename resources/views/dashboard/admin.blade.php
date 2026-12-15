@@ -104,6 +104,17 @@
                 </article>
             </section>
 
+            <section class="admin-queue-overview" aria-labelledby="admin-queue-title">
+                <div class="admin-queue-heading">
+                    <div><span class="eyebrow">ANTREAN HARI INI</span><h2 id="admin-queue-title">Pekerjaan setoran</h2><p>Pilih tahap untuk langsung membuka antrean yang perlu ditangani.</p></div>
+                    <a class="button button-green" href="{{ route('dashboard', ['status' => 'active']) }}#setoran">Buka antrean <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="admin-queue-stages">
+                    <a class="admin-queue-stage stage-review" href="{{ route('dashboard', ['status' => 'pending']) }}#setoran"><span class="queue-stage-number">{{ number_format($pendingReviewCount) }}</span><span><strong>Perlu ditinjau</strong><small>Menunggu keputusan admin</small></span><span class="queue-stage-arrow" aria-hidden="true">↗</span></a>
+                    <a class="admin-queue-stage stage-weigh" href="{{ route('dashboard', ['status' => 'awaiting_dropoff']) }}#setoran"><span class="queue-stage-number">{{ number_format($awaitingDropoffCount) }}</span><span><strong>Siap ditimbang</strong><small>Nasabah membawa sampah ke lokasi</small></span><span class="queue-stage-arrow" aria-hidden="true">↗</span></a>
+                </div>
+            </section>
+
             <div class="admin-insights-grid">
             <section class="content-card dashboard-chart-card">
                 <div class="card-heading">
@@ -291,17 +302,39 @@
             <section class="content-card" id="setoran">
                 <div class="card-heading">
                     <div>
-                        <h2>Semua setoran</h2>
-                        <p>Periksa setoran yang masuk dari nasabah.</p>
+                        <h2>{{ $filters['status'] === 'active' ? 'Antrean setoran' : 'Setoran' }}</h2>
+                        <p>{{ $filters['status'] === 'active' ? 'Utamakan tinjauan pengajuan dan penimbangan yang belum selesai.' : 'Hasil sesuai filter yang dipilih.' }}</p>
                     </div>
-                    <span class="count-pill">{{ $pendingCount }} perlu diproses</span>
+                    <span class="count-pill">{{ $transactions->total() }} hasil · {{ $pendingCount }} perlu diproses</span>
                 </div>
+
+                <form class="transaction-filters" method="GET" action="{{ route('dashboard') }}" aria-label="Filter antrean setoran">
+                    <label>Status
+                        <select name="status">
+                            <option value="active" @selected($filters['status'] === 'active')>Perlu diproses</option>
+                            <option value="all" @selected($filters['status'] === 'all')>Semua status</option>
+                            <option value="pending" @selected($filters['status'] === 'pending')>Perlu ditinjau</option>
+                            <option value="awaiting_dropoff" @selected($filters['status'] === 'awaiting_dropoff')>Menunggu penimbangan</option>
+                            <option value="approved" @selected($filters['status'] === 'approved')>Selesai ditimbang</option>
+                            <option value="rejected" @selected($filters['status'] === 'rejected')>Ditolak</option>
+                        </select>
+                    </label>
+                    <label>RT
+                        <select name="rt"><option value="">Semua RT</option>@foreach ($rts as $rt)<option value="{{ $rt }}" @selected($filters['rt'] === $rt)>{{ $rt }}</option>@endforeach</select>
+                    </label>
+                    <label>Tanggal mulai<input type="date" name="start_date" value="{{ $filters['start_date'] }}"></label>
+                    <label>Tanggal akhir<input type="date" name="end_date" value="{{ $filters['end_date'] }}"></label>
+                    <label>Jenis sampah
+                        <select name="waste_category_id"><option value="">Semua jenis</option>@foreach ($categories as $category)<option value="{{ $category->id }}" @selected((string) $filters['waste_category_id'] === (string) $category->id)>{{ $category->name }}</option>@endforeach</select>
+                    </label>
+                    <div class="transaction-filter-actions"><button class="button button-green" type="submit">Terapkan filter</button><a class="button button-outline" href="{{ route('dashboard') }}#setoran">Reset</a></div>
+                </form>
 
                 @if ($transactions->isEmpty())
                     <div class="empty-state">
                         <div>♧</div>
-                        <strong>Belum ada setoran</strong>
-                        <p>Setoran dari nasabah akan muncul di sini.</p>
+                        <strong>{{ $filters['status'] === 'active' ? 'Antrean setoran sudah kosong' : 'Tidak ada setoran yang cocok' }}</strong>
+                        <p>{{ $filters['status'] === 'active' ? 'Semua pengajuan sudah ditinjau dan penimbangan sudah dicatat.' : 'Coba ubah status, RT, rentang tanggal, atau kategori.' }}</p>
                     </div>
                 @else
                     <div class="table-wrap">

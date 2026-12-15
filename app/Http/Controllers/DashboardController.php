@@ -9,15 +9,36 @@ use App\Models\WasteCategory;
 use App\Models\WasteTransaction;
 use Illuminate\Contracts\View\View;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(Request $request): View
     {
         $user = auth()->user();
 
         if ($user->isAdmin()) {
+            $filterRules = [
+                'status' => ['nullable', Rule::in(['active', 'all', 'pending', 'awaiting_dropoff', 'approved', 'rejected'])],
+                'rt' => ['nullable', Rule::in(config('bank-sampah.rts', []))],
+                'start_date' => ['nullable', 'date'],
+                'end_date' => ['nullable', 'date'],
+                'waste_category_id' => ['nullable', 'integer', 'exists:waste_categories,id'],
+            ];
+            if ($request->filled('start_date')) {
+                $filterRules['end_date'][] = 'after_or_equal:start_date';
+            }
+            $filters = $request->validate($filterRules);
+            $filters = [
+                'status' => $filters['status'] ?? 'active',
+                'rt' => $filters['rt'] ?? '',
+                'start_date' => $filters['start_date'] ?? '',
+                'end_date' => $filters['end_date'] ?? '',
+                'waste_category_id' => $filters['waste_category_id'] ?? '',
+            ];
+
             $chartStart = Carbon::now()->startOfMonth()->subMonths(5);
             $monthlyWeights = WasteTransaction::query()
                 ->where('status', 'approved')
@@ -35,6 +56,25 @@ class DashboardController extends Controller
                         'weight' => $monthlyWeights->get($month->format('Y-m'), 0.0),
                     ];
                 });
+
+            $transactionQuery = WasteTransaction::with(['user', 'category']);
+            if ($filters['status'] === 'active') {
+                $transactionQuery->whereIn('status', ['pending', 'awaiting_dropoff']);
+            } elseif ($filters['status'] !== 'all') {
+                $transactionQuery->where('status', $filters['status']);
+            }
+            if ($filters['rt'] !== '') {
+                $transactionQuery->whereHas('user', fn ($query) => $query->where('rt', $filters['rt']));
+            }
+            if ($filters['start_date'] !== '') {
+                $transactionQuery->whereDate('created_at', '>=', $filters['start_date']);
+            }
+            if ($filters['end_date'] !== '') {
+                $transactionQuery->whereDate('created_at', '<=', $filters['end_date']);
+            }
+            if ($filters['waste_category_id'] !== '') {
+                $transactionQuery->where('waste_category_id', $filters['waste_category_id']);
+            }
 
             return view('dashboard.admin', [
                 'memberCount' => User::where('role', User::ROLE_USER)->count(),
@@ -59,9 +99,12 @@ class DashboardController extends Controller
                     ->get()
                     ->keyBy(fn (User $member): string => $member->rt ?: 'Belum ditentukan'),
                 'rts' => config('bank-sampah.rts', []),
-                'transactions' => WasteTransaction::with(['user', 'category'])
+                'filters' => $filters,
+                'categories' => WasteCategory::orderBy('name')->get(),
+                'transactions' => $transactionQuery
                     ->latest()
                     ->paginate(10, ['*'], 'transactions_page')
+                    ->withQueryString()
                     ->fragment('setoran'),
                 'withdrawals' => BalanceWithdrawal::with('user')
                     ->latest()
