@@ -89,9 +89,4 @@ class User extends Authenticatable implements MustVerifyEmailContract
     {
         return $this->role === self::ROLE_ADMIN;
     }
-
-    public function depositSchedules(): HasMany
-    {
-        return $this->hasMany(DepositSchedule::class);
-    }
 }

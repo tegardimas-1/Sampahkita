@@ -323,6 +323,19 @@
         <span>Pilah, setor, dan tumbuh bersama.</span>
         <span>© {{ date('Y') }} SampahKita</span>
     </footer>
+
+    <a
+        class="gf-whatsapp-float"
+        href="https://wa.me/6285712444689?text={{ rawurlencode('Halo, saya ingin bertanya tentang Bank Sampah Kampung Darakan Barat.') }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Hubungi Bank Sampah Kampung Darakan Barat melalui WhatsApp"
+    >
+        <span class="gf-whatsapp-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M20.5 11.8a8.3 8.3 0 0 1-12.3 7.3L4 20l.9-4.1a8.3 8.3 0 1 1 15.6-4.1Z"/><path d="M9 8.8c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .5.4l.7 1.6c.1.3.1.5-.1.7l-.5.6c-.2.2-.2.4 0 .6.5.8 1.2 1.5 2 1.9.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.7-.1l1.5.7c.3.1.4.3.4.5 0 .3-.2 1.1-.7 1.5-.5.5-1.2.7-1.9.5-1.1-.3-2.5-1-3.8-2.2-1.1-1-1.9-2.3-2.2-3.2-.3-.9 0-1.7.4-2.2Z"/></svg>
+        </span>
+        <span class="gf-whatsapp-copy"><small>Punya pertanyaan?</small><strong>WhatsApp kami</strong></span>
+    </a>
 </div>
 
 <script>

@@ -9,7 +9,6 @@
     <a class="side-link {{ request()->routeIs('transactions.*') ? 'active' : '' }}" href="{{ route('transactions.create') }}"><span>＋</span> Setor sampah</a>
     <a class="side-link {{ request()->routeIs('balance.entries.*') ? 'active' : '' }}" href="{{ route('balance.entries.index') }}"><span>◈</span> Riwayat saldo</a>
     <a class="side-link {{ request()->routeIs('withdrawals.*') ? 'active' : '' }}" href="{{ route('withdrawals.index') }}"><span>↗</span> Tarik saldo</a>
-    <a class="side-link {{ request()->routeIs('deposit-schedules.*') ? 'active' : '' }}" href="{{ route('deposit-schedules.index') }}"><span>◷</span> Jadwal setoran</a>
     <a class="side-link {{ request()->routeIs('account.security', 'account.sessions') ? 'active' : '' }}" href="{{ route('account.security') }}"><span>⌾</span> Keamanan akun</a>
     </nav>
     <div class="sidebar-note"><span>♻</span><strong>Setiap langkahmu berarti.</strong><small>Terima kasih sudah ikut menjaga bumi.</small></div>

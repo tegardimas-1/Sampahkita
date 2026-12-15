@@ -12,7 +12,6 @@ use App\Http\Controllers\WithdrawalController;
 use App\Http\Controllers\XenditWebhookController;
 use App\Http\Controllers\AccountSecurityController;
 use App\Http\Controllers\AuditLogController;
-use App\Http\Controllers\DepositScheduleController;
 use App\Http\Controllers\WasteCategoryController;
 use App\Http\Controllers\AccountSessionController;
 use App\Http\Controllers\NotificationController;
@@ -60,9 +59,6 @@ Route::middleware(['auth', 'approved.account'])->group(function () {
     Route::patch('/keamanan-akun/2fa', [AccountSecurityController::class, 'toggleTwoFactor'])->name('account.two-factor.toggle');
     Route::get('/keamanan-akun/sesi', [AccountSessionController::class, 'index'])->name('account.sessions');
     Route::delete('/keamanan-akun/sesi/{session}', [AccountSessionController::class, 'destroy'])->name('account.sessions.destroy');
-    Route::get('/jadwal-setor', [DepositScheduleController::class, 'index'])->name('deposit-schedules.index');
-    Route::post('/jadwal-setor', [DepositScheduleController::class, 'store'])->name('deposit-schedules.store');
-    Route::patch('/jadwal-setor/{schedule}/batal', [DepositScheduleController::class, 'cancel'])->name('deposit-schedules.cancel');
     Route::middleware('can:be-admin')->group(function () {
         Route::get('/admin/audit', [AuditLogController::class, 'index'])->name('admin.audit.index');
         Route::get('/admin/kategori-sampah', [WasteCategoryController::class, 'index'])->name('admin.categories.index');
