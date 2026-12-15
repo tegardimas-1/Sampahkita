@@ -75,7 +75,7 @@
                     ['file' => 'WhatsApp Image 2026-12-14 at 08.23.19 (3).jpeg', 'alt' => 'Warga menyiapkan karung berisi sampah untuk disetor.'],
                 ];
             @endphp
-            <figure class="gf-scene" data-reveal data-photo-carousel tabindex="0" role="group" aria-roledescription="carousel" aria-label="Dokumentasi Bank Sampah Kampung Darakan Barat">
+            <figure class="gf-scene" data-reveal data-parallax-scene data-photo-carousel tabindex="0" role="group" aria-roledescription="carousel" aria-label="Dokumentasi Bank Sampah Kampung Darakan Barat">
                 <div class="gf-scene-slides" aria-live="off">
                     @foreach ($documentationSlides as $slide)
                         <img

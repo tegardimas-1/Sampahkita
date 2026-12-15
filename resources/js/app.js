@@ -136,3 +136,30 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
         });
     });
 });
+
+const parallaxScene = document.querySelector('[data-parallax-scene]');
+const supportsParallax = ! reducedMotion
+    && window.matchMedia('(min-width: 761px) and (pointer: fine)').matches;
+
+if (parallaxScene && supportsParallax) {
+    let parallaxFrame = 0;
+
+    const updateParallax = () => {
+        const bounds = parallaxScene.getBoundingClientRect();
+        const distanceFromCenter = (bounds.top + bounds.height / 2 - window.innerHeight / 2) / window.innerHeight;
+        const offset = Math.max(-1, Math.min(1, distanceFromCenter)) * -14;
+
+        parallaxScene.style.setProperty('--scene-parallax-y', `${offset.toFixed(1)}px`);
+        parallaxFrame = 0;
+    };
+
+    const requestParallaxUpdate = () => {
+        if (parallaxFrame) return;
+        parallaxFrame = window.requestAnimationFrame(updateParallax);
+    };
+
+    parallaxScene.classList.add('has-parallax');
+    requestParallaxUpdate();
+    window.addEventListener('scroll', requestParallaxUpdate, { passive: true });
+    window.addEventListener('resize', requestParallaxUpdate, { passive: true });
+}
