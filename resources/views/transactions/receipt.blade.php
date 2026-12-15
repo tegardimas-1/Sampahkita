@@ -18,7 +18,15 @@
             <div><dt>RT</dt><dd>{{ $transaction->user->rt ?: 'Belum ditentukan' }}</dd></div>
             <div><dt>Tanggal pengajuan</dt><dd>{{ $transaction->created_at->format('d M Y H:i') }}</dd></div>
             @foreach ($depositItems as $item)
-                <div><dt>{{ $item->category->name }} · {{ $item->weighed_at ? 'Berat aktual' : 'Perkiraan nasabah' }} · {{ number_format((float) ($item->weighed_at ? $item->weight_kg : ($item->estimated_weight_kg ?? $item->weight_kg)), 2, ',', '.') }} kg</dt><dd>{{ number_format((float) $item->price_per_kg, 0, ',', '.') }}/kg · Rp {{ number_format($item->total_value, 0, ',', '.') }}</dd></div>
+                @php($estimatedWeight = (float) ($item->estimated_weight_kg ?? $item->weight_kg))
+                @php($actualWeight = (float) $item->weight_kg)
+                @php($weightDifference = round($actualWeight - $estimatedWeight, 2))
+                @php($valueDifference = $weightDifference * (float) $item->price_per_kg)
+                <div><dt>{{ $item->category->name }} · {{ $item->weighed_at ? 'Berat aktual' : 'Perkiraan nasabah' }} · {{ number_format((float) ($item->weighed_at ? $actualWeight : $estimatedWeight), 2, ',', '.') }} kg</dt><dd>{{ number_format((float) $item->price_per_kg, 0, ',', '.') }}/kg · Rp {{ number_format($item->total_value, 0, ',', '.') }}</dd></div>
+                @if ($item->weighed_at)
+                    <div class="receipt-weight-difference"><dt>Perkiraan → aktual</dt><dd>{{ number_format($estimatedWeight, 2, ',', '.') }} kg → {{ number_format($actualWeight, 2, ',', '.') }} kg · selisih {{ $weightDifference > 0 ? '+' : '' }}{{ number_format($weightDifference, 2, ',', '.') }} kg</dd></div>
+                    <div class="receipt-weight-difference"><dt>Perubahan nilai dari perkiraan</dt><dd>{{ $valueDifference > 0 ? '+' : ($valueDifference < 0 ? '−' : '') }}Rp {{ number_format(abs($valueDifference), 0, ',', '.') }}</dd></div>
+                @endif
                 @if ($item->weighed_at)
                     <div><dt>Ditimbang petugas</dt><dd>{{ $item->weighed_at->format('d M Y H:i') }}</dd></div>
                 @endif

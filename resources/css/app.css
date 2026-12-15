@@ -2872,6 +2872,35 @@ html.theme-dark .reconciliation-difference strong { color: #a9d5ad; }
     .dashboard-large .dashboard-main { width: 100%; margin-left: 0; }
 }
 /* Landing page contact shortcut */
+.backup-content { max-width: 980px; }
+.backup-panel { display: flex; align-items: flex-start; gap: 22px; padding: clamp(22px, 4vw, 38px); }
+.backup-icon { display: grid; width: 54px; height: 54px; flex: 0 0 54px; place-items: center; border-radius: 16px 16px 16px 5px; background: #e9f4e9; color: #34754a; font-size: 24px; }
+.backup-copy { max-width: 650px; }
+.backup-copy h2 { margin: 6px 0 9px; color: #34453b; font: 800 21px 'Manrope', sans-serif; letter-spacing: -.45px; }
+.backup-copy p { margin: 0 0 20px; color: #78847c; font-size: 13px; line-height: 1.7; }
+.backup-notice { margin-top: 16px; padding: 17px 19px; border: 1px solid #e6e9dc; border-radius: 12px 12px 12px 4px; background: #f7f8f1; }
+.backup-notice strong { color: #394d3f; font-size: 12px; }
+.backup-notice p { margin: 5px 0 0; color: #758078; font-size: 11px; line-height: 1.65; }
+.weight-difference { font-weight: 700; }
+.weight-difference.is-lower { color: #a64c3b; }
+.weight-difference.is-higher { color: #34754a; }
+.weight-difference.is-match { color: #77847b; }
+.receipt-weight-difference dt { color: #77847b; }
+.receipt-weight-difference dd { font-weight: 600; }
+html.theme-dark .backup-icon { background: #294333; color: #bde2c0; }
+html.theme-dark .backup-copy h2 { color: #e3ece2; }
+html.theme-dark .backup-copy p,
+html.theme-dark .backup-notice p { color: #aab8ae; }
+html.theme-dark .backup-notice { border-color: #354739; background: #202b22; }
+html.theme-dark .backup-notice strong { color: #dce8d9; }
+html.theme-dark .weight-difference.is-lower { color: #f0a092; }
+html.theme-dark .weight-difference.is-higher { color: #9bd6a8; }
+@media (max-width: 600px) {
+    .backup-panel { gap: 14px; padding: 20px 17px; }
+    .backup-icon { width: 44px; height: 44px; flex-basis: 44px; border-radius: 13px 13px 13px 4px; font-size: 20px; }
+    .backup-copy h2 { font-size: 18px; }
+    .backup-copy p { font-size: 12px; }
+}
 .password-control { position: relative; display: flex; flex: 1 1 auto; align-items: center; min-width: 0; }
 .password-control > input { width: 100%; min-width: 0; padding-right: 44px !important; }
 .password-toggle { position: absolute; top: 50%; right: 8px; display: grid; width: 36px; height: 36px; place-items: center; padding: 0; transform: translateY(-50%); border: 0; border-radius: 8px; background: transparent; color: #718078; cursor: pointer; }

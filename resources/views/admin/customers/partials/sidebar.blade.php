@@ -21,6 +21,7 @@
     <a class="side-link {{ request()->routeIs('admin.sales.*') ? 'active' : '' }}" href="{{ route('admin.sales.index') }}"><span>▣</span> Penjualan stok</a>
     <a class="side-link {{ request()->routeIs('admin.withdrawals.*') ? 'active' : '' }}" href="{{ route('admin.withdrawals.index') }}"><span>↗</span> Kelola penarikan @if ($withdrawalPendingCount > 0)<span class="nav-count">{{ $withdrawalPendingCount }}</span>@endif</a>
     <a class="side-link {{ request()->routeIs('admin.audit.*') ? 'active' : '' }}" href="{{ route('admin.audit.index') }}"><span>◷</span> Audit log</a>
+    <a class="side-link {{ request()->routeIs('admin.backups.*') ? 'active' : '' }}" href="{{ route('admin.backups.index') }}"><span>▣</span> Cadangan data</a>
     <a class="side-link {{ request()->routeIs('account.security', 'account.sessions') ? 'active' : '' }}" href="{{ route('account.security') }}"><span>⌾</span> Keamanan akun</a>
     </nav>
     <div class="sidebar-note"><span>⌂</span><strong>Panel pengelola</strong><small>Periksa setoran dan permintaan nasabah.</small></div>

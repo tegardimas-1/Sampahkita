@@ -52,12 +52,30 @@
                         @foreach ($depositGroups as $depositItems)
                             @php($representative = $depositItems->first())
                             <tr>
-                                <td><div class="deposit-summary-list">@foreach ($depositItems as $item)<span><span class="table-icon">♻</span><strong>{{ $item->category->name }}</strong><small class="table-sub">{{ $item->weighed_at ? 'Berat aktual' : 'Perkiraan' }} · {{ number_format((float) ($item->weighed_at ? $item->weight_kg : ($item->estimated_weight_kg ?? $item->weight_kg)), 2, ',', '.') }} kg</small><small class="table-sub">Rp {{ number_format((float) $item->price_per_kg, 0, ',', '.') }}/kg</small></span>@endforeach</div></td>
+                                <td><div class="deposit-summary-list">@foreach ($depositItems as $item)
+                                    @php($estimatedWeight = (float) ($item->estimated_weight_kg ?? $item->weight_kg))
+                                    @php($actualWeight = (float) $item->weight_kg)
+                                    @php($weightDifference = round($actualWeight - $estimatedWeight, 2))
+                                    @php($valueDifference = $weightDifference * (float) $item->price_per_kg)
+                                    <span><span class="table-icon">♻</span><strong>{{ $item->category->name }}</strong><small class="table-sub">{{ $item->weighed_at ? 'Berat aktual' : 'Perkiraan' }} · {{ number_format((float) ($item->weighed_at ? $actualWeight : $estimatedWeight), 2, ',', '.') }} kg</small>
+                                        @if ($item->weighed_at)<small class="table-sub weight-difference {{ $weightDifference < 0 ? 'is-lower' : ($weightDifference > 0 ? 'is-higher' : 'is-match') }}">Perkiraan {{ number_format($estimatedWeight, 2, ',', '.') }} kg · selisih {{ $weightDifference > 0 ? '+' : '' }}{{ number_format($weightDifference, 2, ',', '.') }} kg</small><small class="table-sub">Perubahan nilai {{ $valueDifference > 0 ? '+' : ($valueDifference < 0 ? '−' : '') }}Rp {{ number_format(abs($valueDifference), 0, ',', '.') }}</small>@endif
+                                        <small class="table-sub">Rp {{ number_format((float) $item->price_per_kg, 0, ',', '.') }}/kg</small>
+                                    </span>
+                                @endforeach</div></td>
                                 <td>{{ $representative->created_at->format('d M Y') }}</td>
                                 @php($groupFullyWeighed = $depositItems->every(fn ($item) => $item->weighed_at !== null))
                                 @php($groupWeight = $depositItems->sum(fn ($item) => (float) ($item->weighed_at ? $item->weight_kg : ($item->estimated_weight_kg ?? $item->weight_kg))))
-                                <td>{{ number_format($groupWeight, 2, ',', '.') }} kg<small class="table-sub">{{ $groupFullyWeighed ? 'Berat final' : 'Estimasi saat ini' }}</small></td>
-                                <td>Rp {{ number_format($depositItems->sum(fn ($item) => $item->total_value), 0, ',', '.') }}<small class="table-sub">{{ $groupFullyWeighed ? 'Nilai final' : 'Estimasi saat ini' }}</small></td>
+                                @php($estimatedGroupWeight = $depositItems->sum(fn ($item) => (float) ($item->estimated_weight_kg ?? $item->weight_kg)))
+                                @php($groupWeightDifference = round($groupWeight - $estimatedGroupWeight, 2))
+                                @php($groupTotalValue = $depositItems->sum(fn ($item) => $item->total_value))
+                                @php($estimatedGroupValue = $depositItems->sum(fn ($item) => (float) ($item->estimated_weight_kg ?? $item->weight_kg) * (float) $item->price_per_kg))
+                                @php($groupValueDifference = round($groupTotalValue - $estimatedGroupValue, 2))
+                                <td>{{ number_format($groupWeight, 2, ',', '.') }} kg<small class="table-sub">{{ $groupFullyWeighed ? 'Berat final' : 'Estimasi saat ini' }}</small>
+                                    @if ($groupFullyWeighed)<small class="table-sub weight-difference {{ $groupWeightDifference < 0 ? 'is-lower' : ($groupWeightDifference > 0 ? 'is-higher' : 'is-match') }}">Dari {{ number_format($estimatedGroupWeight, 2, ',', '.') }} kg · selisih {{ $groupWeightDifference > 0 ? '+' : '' }}{{ number_format($groupWeightDifference, 2, ',', '.') }} kg</small>@endif
+                                </td>
+                                <td>Rp {{ number_format($groupTotalValue, 0, ',', '.') }}<small class="table-sub">{{ $groupFullyWeighed ? 'Nilai final' : 'Estimasi saat ini' }}</small>
+                                    @if ($groupFullyWeighed)<small class="table-sub">Perubahan {{ $groupValueDifference > 0 ? '+' : ($groupValueDifference < 0 ? '−' : '') }}Rp {{ number_format(abs($groupValueDifference), 0, ',', '.') }}</small>@endif
+                                </td>
                                 <td><div class="deposit-summary-list">@foreach ($depositItems as $item)<span><small><span class="status-badge status-{{ $item->status }}">{{ ['pending' => 'Menunggu tinjauan', 'awaiting_dropoff' => 'Disetujui · bawa ke lokasi', 'approved' => 'Ditimbang · saldo masuk', 'rejected' => 'Ditolak'][$item->status] }}</span></small>@if ($item->weighed_at)<small class="table-sub">Ditimbang petugas {{ $item->weighed_at->format('d M Y H:i') }}</small>@endif @if ($item->rejection_reason)<small class="table-sub rejection-reason-text">Alasan: {{ $item->rejection_reason }}</small>@endif</span>@endforeach</div></td>
                                 <td><div class="deposit-summary-list">@forelse ($depositItems->filter(fn ($item) => $item->photo_path) as $item)<span><strong>{{ $item->category->name }}</strong><small><a class="button button-edit" href="{{ route('transactions.photo', $item) }}" target="_blank" rel="noopener">Lihat foto</a></small></span>@empty<span class="table-muted">—</span>@endforelse</div></td>
                                 <td><a class="button button-edit" href="{{ route('transactions.receipt', $representative) }}">Lihat bukti</a></td>

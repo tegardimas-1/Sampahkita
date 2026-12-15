@@ -15,6 +15,7 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\WasteCategoryController;
 use App\Http\Controllers\AccountSessionController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\AdminDataBackupController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -60,6 +61,10 @@ Route::middleware(['auth', 'approved.account'])->group(function () {
     Route::get('/keamanan-akun/sesi', [AccountSessionController::class, 'index'])->name('account.sessions');
     Route::delete('/keamanan-akun/sesi/{session}', [AccountSessionController::class, 'destroy'])->name('account.sessions.destroy');
     Route::middleware('can:be-admin')->group(function () {
+        Route::get('/admin/cadangan-data', [AdminDataBackupController::class, 'index'])
+            ->name('admin.backups.index');
+        Route::get('/admin/cadangan-data/unduh', [AdminDataBackupController::class, 'download'])
+            ->name('admin.backups.download');
         Route::get('/admin/audit', [AuditLogController::class, 'index'])->name('admin.audit.index');
         Route::get('/admin/kategori-sampah', [WasteCategoryController::class, 'index'])->name('admin.categories.index');
         Route::post('/admin/kategori-sampah', [WasteCategoryController::class, 'store'])->name('admin.categories.store');
