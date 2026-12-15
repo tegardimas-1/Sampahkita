@@ -1,4 +1,4 @@
-<aside class="sidebar">
+<aside class="sidebar sidebar-admin">
     @php
         $customerPendingCount = request()->routeIs('admin.customers.*')
             ? ($pendingCount ?? 0)
@@ -7,8 +7,11 @@
             ? ($pendingCount ?? 0)
             : ($pendingWithdrawalCount ?? 0);
     @endphp
-    <a class="brand" href="{{ route('dashboard') }}"><x-brand-mark /><span>Sampah<span class="brand-light">Kita</span></span></a>
-    <div class="sidebar-label">MENU ADMIN</div>
+    <div class="sidebar-brand-block">
+        <a class="brand" href="{{ route('dashboard') }}"><x-brand-mark /><span>Sampah<span class="brand-light">Kita</span></span></a>
+        <div class="sidebar-context"><span class="sidebar-context-mark" aria-hidden="true">✳</span><span><strong>PUSAT OPERASIONAL</strong><small>Bank Sampah Darakan Barat</small></span></div>
+    </div>
+    <div class="sidebar-label">PENGELOLAAN</div>
     <nav class="side-nav" aria-label="Menu admin">
     <a class="side-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><span>▦</span> Ringkasan</a>
     <a class="side-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}" href="{{ route('admin.customers.index') }}"><span>♙</span> Kelola nasabah @if ($customerPendingCount > 0)<span class="nav-count">{{ $customerPendingCount }}</span>@endif</a>

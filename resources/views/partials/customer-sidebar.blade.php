@@ -1,6 +1,9 @@
-<aside class="sidebar">
-    <a class="brand" href="{{ route('dashboard') }}"><x-brand-mark /><span>Sampah<span class="brand-light">Kita</span></span></a>
-    <div class="sidebar-label">MENU UTAMA</div>
+<aside class="sidebar sidebar-customer">
+    <div class="sidebar-brand-block">
+        <a class="brand" href="{{ route('dashboard') }}"><x-brand-mark /><span>Sampah<span class="brand-light">Kita</span></span></a>
+        <div class="sidebar-context"><span class="sidebar-context-mark" aria-hidden="true">♻</span><span><strong>RUANG NASABAH</strong><small>Tabung dari pilahanmu</small></span></div>
+    </div>
+    <div class="sidebar-label">AKTIVITAS AKUN</div>
     <nav class="side-nav" aria-label="Menu nasabah">
     <a class="side-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><span>▦</span> Ringkasan</a>
     <a class="side-link {{ request()->routeIs('transactions.*') ? 'active' : '' }}" href="{{ route('transactions.create') }}"><span>＋</span> Setor sampah</a>
