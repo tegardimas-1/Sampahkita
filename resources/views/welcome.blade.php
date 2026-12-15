@@ -45,10 +45,10 @@
 
     <main>
         {{-- ============ HERO ============ --}}
-        <section class="gf-hero">
+        <section class="gf-hero gf-hero-immersive">
             <div class="gf-hero-copy" data-reveal>
-                <span class="gf-pill"><span class="gf-dot"></span> Bank Sampah Kampung Darakan Barat</span>
-                <h1>Pilah hari ini,<br><em>bernilai</em> untuk esok.</h1>
+                <span class="gf-pill">Bank Sampah Kampung Darakan Barat</span>
+                <h1>Sampah terpilah,<br><em>jadi tabungan.</em></h1>
                 <p class="gf-lead">Setorkan sampah terpilah, pantau tabunganmu, dan ikut menjaga lingkungan kampung tetap bersih.</p>
                 <div class="gf-hero-actions">
                     <a class="gf-btn gf-btn-orange gf-btn-lg" href="{{ route('register') }}">Mulai menabung <svg class="gf-ico"><use href="#i-arrow"/></svg></a>
@@ -90,12 +90,8 @@
                     @endforeach
                 </div>
                 <figcaption class="gf-scene-caption">
-                    <strong>Bank Sampah Kampung Darakan Barat</strong>
-                    <small>Dokumentasi kegiatan pilah, timbang, dan setor sampah bersama warga.</small>
-                    <div class="gf-scene-controls" aria-label="Kontrol galeri foto">
-                        <button class="gf-scene-control gf-scene-control-previous" type="button" data-carousel-previous aria-label="Foto sebelumnya">
-                            <svg class="gf-ico" aria-hidden="true"><use href="#i-arrow"/></svg>
-                        </button>
+                    <small class="gf-scene-legend">Dokumentasi kegiatan warga · Darakan Barat</small>
+                    <div class="gf-scene-controls" aria-label="Pilih foto dokumentasi">
                         <div class="gf-scene-dots" aria-label="Pilih foto">
                             @foreach ($documentationSlides as $slide)
                                 <button
@@ -107,14 +103,27 @@
                                 ></button>
                             @endforeach
                         </div>
-                        <span class="gf-scene-counter" data-carousel-counter>{{ sprintf('01 / %02d', count($documentationSlides)) }}</span>
-                        <button class="gf-scene-control" type="button" data-carousel-next aria-label="Foto berikutnya">
-                            <svg class="gf-ico" aria-hidden="true"><use href="#i-arrow"/></svg>
-                        </button>
-                        <button class="gf-scene-control gf-scene-rotation" type="button" data-carousel-rotation aria-label="Jeda putar otomatis" aria-pressed="false">Ⅱ</button>
                     </div>
                 </figcaption>
             </figure>
+        </section>
+
+        <section class="gf-intro" aria-labelledby="gf-intro-title" data-reveal>
+            <figure class="gf-intro-photo">
+                <img src="{{ asset('images/WhatsApp Image 2026-12-14 at 08.23.19 (2).jpeg') }}" alt="Warga Kampung Darakan Barat memilah sampah bersama" loading="lazy" decoding="async">
+                <figcaption>Bergerak bersama, mulai dari lingkungan sendiri.</figcaption>
+            </figure>
+            <div class="gf-intro-copy">
+                <span class="gf-kicker">BANK SAMPAH KAMPUNG DARAKAN BARAT</span>
+                <h2 id="gf-intro-title">Pilahanmu punya nilai. Kebiasaan baikmu berdampak.</h2>
+                <p>Setorkan sampah terpilah langsung di lokasi. Petugas akan menimbangnya, lalu hasil dan saldo tercatat di akunmu.</p>
+                <div class="gf-intro-highlights" aria-label="Ringkasan layanan bank sampah">
+                    <div><strong>3 RT</strong><span>31, 57, dan 35</span></div>
+                    <div><strong>Berat aktual</strong><span>Ditimbang petugas</span></div>
+                    <div><strong>Saldo tercatat</strong><span>Di akun nasabah</span></div>
+                </div>
+                <div class="gf-intro-meta"><a class="gf-link" href="#cara-kerja">Kenali alurnya <svg class="gf-ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+            </div>
         </section>
 
         {{-- ============ TICKER ============ --}}
