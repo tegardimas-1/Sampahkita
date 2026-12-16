@@ -66,7 +66,8 @@ class AuthController extends Controller
                 'expires_at' => now()->addMinutes(10),
             ]);
             $request->session()->put('two_factor_user_id', $user->id);
-            $request->session()->put('two_factor_intended', $request->input('redirect', route('dashboard')));
+            // Never carry a user supplied redirect through the 2FA boundary.
+            $request->session()->put('two_factor_intended', route('dashboard'));
             $user->notify(new OtpCodeNotification($code, 'admin-2fa'));
 
             return redirect()->route('two-factor.challenge');
@@ -124,13 +125,9 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
+        Password::sendResetLink($request->only('email'));
 
-        return $status === Password::RESET_LINK_SENT
-            ? back()->with('status', 'Tautan reset kata sandi telah dikirim jika email terdaftar.')
-            : back()->withErrors(['email' => 'Email tidak dapat digunakan untuk reset kata sandi.']);
+        return back()->with('status', 'Jika email terdaftar, tautan reset kata sandi akan dikirim.');
     }
 
     public function showResetPassword(string $token, Request $request): View

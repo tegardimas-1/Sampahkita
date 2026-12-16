@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use App\Services\AuditLogService;
 
 class WithdrawalController extends Controller
@@ -53,12 +54,23 @@ class WithdrawalController extends Controller
         ]);
 
         if (is_string($request->user()->withdrawal_pin) && $request->user()->withdrawal_pin !== '') {
+            $pinAttemptsKey = 'withdrawal-pin:'.$request->user()->id;
+
+            if (RateLimiter::tooManyAttempts($pinAttemptsKey, 5)) {
+                throw ValidationException::withMessages([
+                    'withdrawal_pin' => 'Terlalu banyak percobaan PIN. Coba lagi dalam '.RateLimiter::availableIn($pinAttemptsKey).' detik.',
+                ]);
+            }
+
             if (! isset($validated['withdrawal_pin'])
                 || ! Hash::check($validated['withdrawal_pin'], $request->user()->withdrawal_pin)) {
+                RateLimiter::hit($pinAttemptsKey, 900);
                 throw ValidationException::withMessages([
                     'withdrawal_pin' => 'PIN penarikan tidak sesuai.',
                 ]);
             }
+
+            RateLimiter::clear($pinAttemptsKey);
         }
 
         $withdrawal = null;
